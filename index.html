@@ -436,28 +436,14 @@ html, body {
       if (!window.__dbBooted) window.dbFatal('Game belum bisa dimuat. Periksa koneksi internet (Three.js dimuat dari CDN), lalu muat ulang halaman.');
     }, 20000);
   </script>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <script>
-    // PWA: manifest dibuat langsung dari dalam file ini (tidak perlu file terpisah).
-    (function () {
-      var i192 = 'data:image/png;base64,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';
-      var i512 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAd/0lEQVR4nO3d2ZLjVpoYYKYi7xxhx3RIsn1lSdPSS/gZHNGenp5xr9p3qSS1uhZJyUxmMkuqRUtJpWW6Wy212tPj3Z4bv4IfQqWW9Cb0BbKQIAkwySSAA+D/vkBkkEwk8OPg4D/EDyS58+/+7/8bARDP7mw2Sx0DAAnckzoAANIwAAAEtTtSAgIIyRkAQFAGAICglIAAgnIGABCUAQAgqN2RChBASLsjIwBASEpAAEEZAACCchsoQFDOAACCMgAABOU2UICg3AYKEJQSEEBQSkAAQe3OjAAAISkBAQRlAAAIyjUAgKDcBgoQlBIQQFBKQABBKQEBBKUEBBCUEhBAUM4AAIJyDQAgKCUggKCUgACCUgICCMoZAEBQrgEABOUMACAo1wAAglICAghqV/4HiEkJCCAoJSCAoNwFBBCUAQAgKNcAAIJyDQAgKCUggKCUgACCUgICCEoJCCAoAwBAULujmRoQQETOAACCMgAABOU2UICg3AYKEJQSEEBQBgCAoNwGChCUMwCAoHwpPEBQSkAAQSkBAQRlAAAIyj+CAQTloyAAglICAgjKAAAQlNtAAYJyBgAQlAEAICi3gQIE5TZQgKCUgACCUgICCEoJCCAoJSCAoAwAAEH5T2CAoJwBAATlO4EBgnIbKEBQbgMFCMo1AICglIAAglICAghKCQggKAMAQFCuAQAE5RoAQFC7qQOANnz96I82mv+Rr/65kTigS5SAGKavH/vRVn8+P2A88sd/3mZp0E1KQAzH14/9x8aW/KP88SN//D8NrQVapgRE7zWX91evzkhA3ykB0VdfP95q3i8JIB8JvjQS0EvOAOif5Kl/QRaPYYDecQ2A3vj68b9JHcIq+bD0yJf/O20ksCYlIPrh6yc6nf2Lvn78bx75whhADygB0XU9Sv25LGbDAB2nBER3ff3Ej1OHsJW7w8D/Sh0IlPNhcHRU37N/bjAbwvDs/NtP/mvqGGDOnSeHmTEf/oNTAbrFGQDdMtTsPxr0ptFTrgHQIXee/NvUITTrzpM/fvgP/zN1FHDCbaB0wp2nBp76c9kg9/DnhgHSUwIivTjZPxdwk+kgJSASu/PUT1KHkMadp/724c//R+ooCE0JiJTuPB00+2fuPPWTh39vDCAZJSCSCZ79MxqBhAwApCHx5TQFqbgGQAJ3nv671CF0y52nf/Lw7/976igIxzUA2nbnGdm/xJ2n/+7h3xkDaJUSEK2S/VfQOLRMCQg6xfFIe5SAaM+dZ/8+dQhdd+eZv3/4t/8tdRREoQRES2T/NWkoWmMAoA2S2kY0F+3YHc3UgKB7HJg0zxkAjbvz3H9KHUL/aDRaYACgWRLZuWk6mqYEBB3m8KRJO//mgz+ljoHB+ub5n6YOofd++Nl/SR0Cg6UEBBCUAYCmePtfC81Ic1wDoBHfvPCz1CEMxzfP//SHn/5T6igYIGcAAEEZAACCUgKift+8+PPUIQzNNy/87Ief/Dl1FAyNMwCAoAwA1Mzb/4ZoWGrn+wCgPxyt1Mo3gkGPOFqpkxIQdfrmpV+kDmHINC/1MgAABOU2UOgVByz1cQZAbb55+ZepQxg+jUyNDAAAQbkNFPrGMUtN3AYKveOYpR5KQNTjmwu/Sh1CFJqauigBQQ85bKmDEhD0kcOWGuzqR9A7Dltq4RoAQFCuAVCDv7z6aOoQYvnLK4/+9a2vUkdB77kGAD3lyGVbSkAAQSkBQT85ctmaEhD0lCOXbSkBAQSlBAT95Mhla0pA0FOOXLalBAQQlBIQ9JMjl605AwAIyjUA6ClHLttyBgAQlGsA0E+OXLamBAQ95chlW0pAAEHt/OvpZ6ljYAj+cvGp1CEE8tc3P08dAkPgDAAgqN2ZSiL0jcOWWrgLCHrIYUsdlIAAgtq5/+iT1DEwEN9eeiZ1CCE8dON3qUNgIJwBAATlGgD0jWOWmjgDAAhq5/7Dj1PHwHB8e/nZ1CEM3EPXf5s6BIZDCQh6xQFLfZSAAILauX9yO3UMDMq3V55LHcJgPXTtH1KHwKAoAUF/OFqplRIQQFAGAGr20DvKFI3QsNTON4JBXzhUqdnO/fsfpY6BAfr2zedThzAoD73ti5uonxIQQFBKQNALjlPqt3P/+MPUMTBM3771QuoQBuKhq5+mDoFhUgKiKdJWLTQjzdl1Ygld5gilOTv37d1KHQND9t3ei6lD6LEHj31hHw1SAgIIygBAs7yHPTdNR9N27nvrg9QxMHzfjV9KHULPPDj1TU00zhkAQFAGANrg/exGNBftMADQEkltTRqK1uzc9+b7qWMgkO/2X04dQqc9eOQb+miPMwCAoAwAtMo73BU0Di3bue+N91LHQDjfHVxIHULnPHjomzlomzMAEpDsFmgQkjAAkIaUl9MUpLJz3xUlIJL5bhK9FvTgRPYnmZ37rrybOgZC+27ySuoQknlw4uuYSEkJiMTCJsGwG053GABIL2AqDLjJdNDOfZdvpo4BTnx3+GrqEBr34MGt1CHACWcAdMjgk+PgN5B+MQDQLQNOkQPeNHpq595LSkB00fdHr6YOoTYP7N9KHQKU2Ln30o3UMUC5749eSx1CDR7Y96V7dJQBgK7r7zAg9dNxO/deNADQA99P+zQMPDCW+umBnXsvXk8dA6zl++mvU4ewlgfGvmSJfjAA0D/dHAnkfXpn597fGADope+PuzIMPLAn9dNLBgB6L9VIIO/Tdzv3/uZa6higHt8fv97CWh7Y8wnqDIQBgGGqdzCQ9BmknXtfNwAwfN9f3Ww8eOAtGZ/h27n39XdSxwBAAj4MDiCo3dEsdQgApOAMACCo3ZFTAICQlIAAglICAghKCQggKGcAAEHtzpwAAISkBAQQlBIQQFBuAwUIyhkAQFCuAQAEpQREpb2LL9W1qOObH9e1KKAuu6kDoCsW0n3tKbvp5QObUgIKbe/iy9mD45u3l35Zb8dYXtps5dqBxjkDCCdPu91RDMlgAK1xDSCEvUslSf/4xu3T10veoNcawcrlFyOZGwxuGAygQc4ABuvspL/5n9cbTKm5weCSwQAadM9oNDMNadq79PLdnyeOb3xU2OOz0sf1pvt1zK+xPKpi5IXtSt/IJtMwJiWg4di7fOHk0Wx0fP2j4tNThcd7ly6MumEukopoj69/VJw5fwqcmxJQ750m+sIrVflxeeauWRFh8Vf5YyNBcHrCNpSA+jrtXb5w92epWf6o+0m/ynzks+p5TlrDFGcq7PFiDzFtNikB9c/elVdOHs1Gx9c+PH1anOdyyYu9VrVFx9c+LM6QP2Woiv1/jlS2OSWg3lhO9HtXXmku31UNLV1Y2oLikvPHRoKBabn/B+HTQLsu6/fNZc9M+wdS02tsp91omv3YqN2R74Tsqr03Xj15NJsdv3Pr9Glxni0OjLllLneDejvGyuVXbd06qlrg+J1bxRnyp/TFxv1fKtucM4Au2nvj1WJ3P3dyXNb9PFhjhAttWGMz0qjm+j8Ldg2anTKu6Ovb7KbpO7fyxRaXU3y8fIzNRqNpk6NFcY1VURUj31Rpi2UrbXS72MY2/V8qOwefBtoV4zdeW/nbV7dYdnmCLS5z+s4HWyx/LcuryDd5fuuqhoPNrGix8ckw0Pgms746+r9UtjG3gaY3fnNV169BYRcXD7Pp24kzYDGAvBHmEkGTnTNbUfJGoLb+L5VtbucHz++njiGo2vP+9O0PzlxmL/LdOlvRROvVu0BWswe7wP8BtG385mtN5K8VendglJ4ZNC3fL71rrn5pv/+zgttA2zN+69cnj2az6dX3T5/WZX6x06vv17z8FPKtaHq7Tlf05mvNrSWyFvp/zQsMwG2gbRi/9etid9+y61flpmKKHF7+Km5UVQNuudUL+6j+DBVVy/2f9SkBNavNTpkdGMNL/UX5NrbTsNlaht2kjWq//7ORnR88u5c6hmEa773e0JKnx+8Vl589DWuhHZpudtak//eCAaBmzfX7ounxe+O913X9XNYarTV+C2vpKf2/X1wDqEfW79tMQHp/UZtt0ua+7gv9v6ecAWxLCaKblCDaof/32s4PnnkrdQy9NB7/ZvnF6fTd0te3NJ2+W/syg2hod1Tt/drX1Vn6/zAoAW0m69/19vIV/Xs6fVfv38bqBqy3bZvoG12j/w+M20DXVez0Ve90ajww9PsaZY1Z196pWk6+y7IZBrYH9f9B2vnB02+mjqE3xvsXswfTo5v54+1Nj24uLLyuJbNsoZ3r3Y+lS+v1Dq3aIv1/GJwBpDfev5h1el2/BcV0U2MWW6G4ll7s4naapbg6/T8VZwCbaeLY0O8TaiHZ9eLMoIV3+lU61Q7R+D6AZKaH+n16+V4YHzSW6QqH2PTwZr6iuTODFJ2hdJOLETaaHPT/LvCNYJuZHt4YH1zacs7p4Y1ag6IG2U5ZscvW3O9lyr/jrLjM5VxceydZEf/81tXzjWz6fy/4TuCmlDbska7fbdkO2l/KXNscJsU8WJVcjw5vLKx0VhbGuS13vOIaq6LaYszT//vB/wFsbP1OXJzz6PCG3t8XCzurxh1XY05vSEOjjv7fTfeMZjPTxlPB0eR6acvuH1zK5jyaXD+aXE8fs2nD6WTHjUaj2awqLVbt/XXMLXO29I55+ZVtrFz+Nklf/+/15AzgPNY57LN5tkkQdEE7+3F/crnR5be/Rv2/F3b+6skrqWPopfz4ybr4wlMGrGrXx6T/99o9o9nIdJ7prv3J5ezp0cH1o4Pr6QMzNTyd7OjRaDSrzP4nMwxI1Rbp/72e7kkfQl+n/MC4NhrNsp+mOFNhv5eazfeQXpqPfFY9j/7f18lHQZxTf49q6pX3hP3DKwuvlM6cz9ZNKyIs/kr/HwYlIJOpnulo/9rR/rXRaDSajeZy6GxU+vhk5g6Yi6Qi2v3DK9nTk81M3dqmWiYlIJOpzulo/527P++mzqMr5Tm18Lg4fzvm11geVTHywnalb2RTXZMSEDRifgx4Y+HBOn++/sw1Lq04W/vDEi3zYXDQuKNxYTCYlg0Gy4dhvQfmyuXPJf2xpB+IMwBoVelgkJakH5ZPA4VkjsZvV/+y8VOAlWsnBGcA0AlNp2PpnmU7f/Voq1//BkBHKAEBBOXTQAGCchsoQFDOAACCcg0AIKjdmfwPEJISEEBQSkAAQTkDAAjKbaAAQTkDAAjKNQCAoJSAAILycdCddnBtv94FHl45qneB0JyN+r++fQ5KQB1ycO2g+PTwymEDK5m1shbY2NY9UyrbmBJQMgfX57v75aXu3sSuKftu2LMjgbrV3/+lss0pAbUq7/QdT7J9iZN+0a+6RgmocQfXJ2Uvl70VP/uV7W223uLbtMPLkwbiYeBa7P9S2cb8H0BTsn5f7P2bJtCKI2crmy6zGPPB9Uk+1RoUA9TN/s8C1wBqdnBjcvpkNjq8NDl9pdjUS82eqruXrLcizuK2HFyfZE8PLy39OYGl7P9S2eZcA6jBXKeff70qP1b9SResE1u+XfnMRoKwBtb/Q7lnNJqZzjcd3Jjc/Xni8NLBUgsX6uk97PTzMc+9hVvYnEJrpN81pham7vX/9G3Su0kJ6DwObt69h2E2Orx4UHy6OOeN4dztMLctS1t6ePFgYbb8FQamo/1fKtuci8CbObh5eNrdi0dCMKUbvvBi9jRsEw1P1vn1/yFRAlp3Wuj6BadvPOo9Hg4v1vw5EA0t867FN2CHF/ezFwuJI/1+NG06ZTuuum/P8kep+3/6turddM9sNjKtM01+U94dD27W8wkky8tv4uual5dZtV2bWm6H2WzxxYObR9mLyfem6czp4OZRNmW7svv9P3mL9XFSAkqjrrTbhOZiy5c8efdo8q6P7uqibL8s7J3ad1aX+38oBoANbNlr+9jpt4m5NGsUX8yGASNBRxT3RRN9tY/9f/B2Nz7R4tyKTb3c7GWvTF4fNxvSmZEUHk9eH0/em9a8rmzJ7x5lC29je5m3vE+z3bH84rZr6mb/j80/gm1m/SS4es7SX7XT3c9cy7ZZfvMl5yFlMzjsW5ANtw3u6672f4oMAHVav9N3qq+XvN27G+rqBFFjBplrnHztXWqlwVjoh+W5+Fy7taf9PzKfBrqxyet7k/eOK35ZbMzZwpyT1/caDaxGxVDzTSg7tuvqPBWlofemWRv2qOk6a7nTZs1b60oG0v/j8J/AtSo05uS948mv90ajUfazv4rxT94/Ln29+GJxnnVXUTGg5qvIZuh7SyYxef941U6p9/AfYv8ftp1/9ZMXU8fQS2emuWH3+6q0cr4BoHItFUsbdtvWJW+6k0Tc/H5ZmKeu1dEc1wDqFKfT52/uGjonOGPtd4efOA2+vpJRua2Gsjt6x22g5zR57a3JB1fzx2mDSSjf9skHV0ezWd4mp7boYFUjx+lK8ze5gXdBZvLB1WKfXLTNXlhe7Gym/w+DfwTbyuS1t/T+TNYOC63RXOMspKTsaWX6G67JB1ez6eRpRYPX2zLF1en/vaYEdH66fqm5c4Lq1LPq7erWKx0Neu9UNukHVxva6oWdVTrY00dKQDRl8uqb2c/JrbdLfr1NUaKs0LSwlrmE9eqb515Xd0xuvb3QmCVtu02rVuypyQdX81157oXTTUpANG7y6pvZVHylhZWePr71dv6zdya33s6mk6crm66JbZT9B0wJiPacpJKV6bjyjGH1klf+SZ68Fs8SuprUKhvn1tuNxlxs/M42DjUyANC2M0pDDa20OqUWo0piRTusbqXzNWBlqefu6CL1x+EaAMlMXnnj5MGH7yy8UsPCizmuqpMXP+u0aoSoL6STBd7d2KrlT15543SepchrGDWrPpP1lTdK42HAnAGQ3knq+fCd0VJ+LM5T9auzl7/GH65Y/rnXW7qWuha1jeLGdiQkknARmK7wDnTZNmNPVUsWU7/WDk4JiM6ZXLhy8uCjawuvLMyWz3DOFRXT6xplohqs8UUotZ1wVJV6LlwZVTQp0exK/3TWwYUro9Ho8KNrs9HocCnX19t1q8aSxj4u84z1burgwpWFJprNv3gg47NECYiuyzLXQv4qTWdN5Ljlgac7S1u9vcXUL/tTyvcB0BsHL59kscPb10az0eHtpWQ6m5u5ZIaBmfv+lcVNzporbzRY5hvB6J+Dly9nPw9vX194sWBoHXthe0ejUXEbD29fy5ul3bjoMSUgeuzg5cvZlD1dyo+LM7cSVJ1Wx7w8/vVxG0lICYghOHjpcvbz8OOTnFgyGCx19eL83TEX1UKRZz7gbKvh3JSAGJSDly7ljw8/vlH6esGsOENx/taUrXdW+vjw4+vZVlRsC2xMCYjBOnjpUjZtuZC64jnH0pbHMNmfGvkoCIavKmkmecu/EemeRrkGQCAHLy7m08NP7o4BVQdC0/8JVvbKcpzQBNcACO3gxYtnzdL4CLBGDNAIJSA40U4ilu7pjp1/+R+eSh0DAAkoAQEE5TZQgKDcBQQQlDMAgKBcAwAIyhkAQFCuAQAEtTszAgCEpAQEEJQSEEBQzgAAgnIbKEBQSkAAQSkBAQSlBAQQlDMAgKBcAwAIyhkAQFCuAWzs6Pcf1rWo/adfqWtR0IQae/sy/T85JaCkZqOjz+cOsP2nHBIksNAPM433Rv0/td3UAbDIIUE78p7WqT6m/7dJCSit5cYveeXo84+yR/tPXWg6IIYq70VlqpJA08lB/09MCSiptfr/6cPiMbz/pIOBMxz94W7qXOot+09eyH/b7fx/+lD/r50SUEqnR+B6igdt8W8dDOQ27VTtLKqW5ev/tXMbaLesf0gUO/3RHz7Kp2biotNKO8D6abE73ebc/X+jvyW3O5qpAXXaXLcu7qzC4/0nXj764vby/PtPvNx0eCR09MXt4q4fzfeEqt5y8rc9SZdr9v/izLr9+pwB9EnxUK9S7P3Z/Ov8FT1y9MXtbMqerpPvhtEHVmzFRq1Bbtf7/54qHgzFnVh8PM7fGd2deezw6KdpRe47+uJ2cZ/O5n/VcFAprdP/OZPbQIdgPjvMHQ7TLz6umnP8xEsNx8W2pl98PH7ipeJOXHg6Go2Ke7xqnBi26en7G116M/eMZiPTZlN9xo/X31/nssNStMU1Tr/4eDQ7+Wnq1DT94uNsynbiXD+ZrdzjtWqifza7/NQ7rneTawDdUu8hMf1yVWrI1zX98uNsqnHVnEO2CxZ2RAv7pelEv75tIunOVvSIElBay42/+Mr48RenX37SzBpnC0su5prx4y/Wt1JWmd8Ls7I9PivMXM94ML+WqiTQdHKot/9LZRtTAtp8qtHZ/X/ulfFj2ybluWNpaV3F5U+//GQ0O/lpqn2afvlJPi3uoKX9sv07gJKeM6t4XDVPE+rr/+PHXky+T/s4+U/gjW2fhWsxfuzF6R+3ygur/zzfzHy2jmx4r03/+MnCjtt+P1ZZf8krZuvsTm+u3UIxACR25gG2Ti9v6GBYWGaevDqbFDproSVX769tduX5ekLCHVpX/68pnHD8J3DnjB99YeGV6VefnjwoHgwV/xU5fvSFfP5NVS5/PrDTc4KlUMlV7YXpHz+Za7d6D8CKXlGSRmezbu6+Lfs/G3EG0APFQ+L0YDhvll9T6fIXXiw+7WY2ad/0q08XxuDVQ/I2+3H9Jfd67yTp/0EYAHrmHAfDNucEZwZTGkOv0835LLSwpN+Q0v7PubkNtMfGjz6fP55+9dndB8tHRbFA9Hw+56bWX/J8Gnp+8Y+Goqolp199Or/V9R5ic7fvLOzQAbf2slAb2xBfCDMQ418VBoM/fVb6+mjUaC6aCyaPYS49/ar3R2yxbXPF7T1RaI1zj7jrLDlr0gE0LEkoAQ1Qng6y3FGas4ozr55hhXX+cG4wWDEyddKKDVzdbudu0jMtt2EvWpJuMgAMWZ4gSlNw6fxJBoP8t+dbdV0WQlqOZ5v2WUfp8hdeTN5KDInbQEMY//K5/PH0P/9D6eujUW23081lsarbVX/5XDGS7LeLr5QGuX14a65luTWqbrLcYlSYa4elNU7/9FkWWO2NACNnAAHlqSTLO6XZsDjz6hnOtOWf17iQTF2ZtMaQihYaXPanUT4NNK7l5NJQUmtt+U3bPv7VqTxf/viXz2XTlquD1ZSAGI1/8Wz+ePqPvy19vfhicZ5zK0mmVV2xuf+VXfl6XcPVXIutXEvW4KXNDk1QAmJOnn2ynLU619c1GBTXmEpra19oNOmehJSAKFf6bnRFtmoukdWbmptO9KvbIV/7+BfPZlOjwcBqvhSeM+zdTVLH//jb2Wh0XEigFf8HNtr7xbPHSd/Ot6y4vcsHVHHIyRpzT96nG1wDYF17P38m+3n8599lr8xl+YpbJIvzD8ncds1v+8ImZ+0GHeQaABsrZrTTwWCNLN/3wWCd+I///Lt8pGwlKDg/1wDYyt7Pn8mn/MU1B4Mm46rB+hEuv9/v/tbBSAmIGu397On88fE//f7kQXEwWPklHns/ezr/q/aVrH3lfwLPJf3ChkOPKAHRiPLB4Fz5vd6Boa6lSfoMgAGAxpUOBj0l7zMkvg+AVu39tDqBVnXF5r7DYPXrs5XRQv/5RjCS2fvpU+vN2NIIsHY8MBBKQHRIOylYoofMzr/49z9OHQMACSgBAQTlH8EAgjIAAATlNlCAoFwDAAhKCQggKCUggKCUgACCUgICCGrX1wEAxOQMACAo1wAAgnIGABCU20ABglICAghKCQggKCUggKCcAQAE5RoAQFBKQABBKQEBBKUEBBCUEhBAUEpAAEEZAACCcg0AICjXAACCUgICCEoJCCAoJSCAoHblf4CYXAMACGp3NHMOABCRMwCAoAwAAEG5DRQgKLeBAgSlBAQQlAEAICi3gQIE5QwAICgDAEBQSkAAQTkDAAjKAAAQlP8EBgjKfwIDBKUEBBCUAQAgKLeBAgTlO4EBglICAghKCQggKGcAAEEZAACC8o9gAEH5KAiAoJSAAIIyAAAE5TZQgKCcAQAEZQAACMptoABBuQ0UICglIICglIAAglICAghKCQggKAMAQFCuAQAE5RoAQFC+FB4gKCUggKCUgACCchcQQFBKQABBOQMACMo1AICgnAEABOUaAEBQSkAAQSkBAQSlBAQQlDMAgKBcAwAISgkIICglIICglIAAglICAghKCQggKAMAQFC7MzUggJBcAwAISgkIICi3gQIEpQQEEJQSEEBQBgCAoHZHMzUggIicAQAEZQAACMptoABBuQ0UICglIICgDAAAQbkNFCAoZwAAQRkAAIJSAgIIyhkAQFAGAICgDAAAQf1/P9l4oaa79BUAAAAASUVORK5CYII=';
-      var base = location.origin + location.pathname;
-      var m = {
-        name: 'DEEP BLUE', short_name: 'DEEP BLUE', description: 'Dunia di Bawah Sana, Perjalanan Bersama.', lang: 'id',
-        start_url: base, scope: location.origin + '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'],
-        orientation: 'landscape', background_color: '#061a33', theme_color: '#061a33',
-        icons: [
-          { src: i192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
-      };
-      try {
-        var l = document.createElement('link');
-        l.rel = 'manifest';
-        l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
-        document.head.appendChild(l);
-      } catch (e) { /* abaikan */ }
-    })();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () { /* abaikan: game tetap jalan tanpa offline */ });
+      });
+    }
   </script>
 </head>
 <body>
@@ -518,8 +504,10 @@ html, body {
           <button data-quality="low">Rendah</button>
           <button data-quality="medium">Sedang</button>
           <button data-quality="high">Tinggi</button>
+          <button data-quality="ultra">Ultra</button>
         </div>
       </div>
+      <label class="row"><span>Grafis otomatis (turun jika patah-patah)</span><input id="set-auto" type="checkbox" class="switch" /></label>
       <div class="row"><span>Musik</span><input id="set-music" type="range" min="0" max="1" step="0.05" /></div>
       <div class="row"><span>Suara efek</span><input id="set-sfx" type="range" min="0" max="1" step="0.05" /></div>
       <div class="row"><span>Sensitivitas kamera</span><input id="set-sens" type="range" min="0.4" max="2.5" step="0.1" /></div>
@@ -673,11 +661,11 @@ function randomRingPoint(rng, minR, maxR) {
 // Tujuh wilayah. Koordinat final & isi wilayah dikerjakan di Phase 4.
 const REGIONS = [
   { id: 'blue-lagoon',   name: 'Blue Lagoon',   x:    0, z:    0, built: true  },
-  { id: 'coral-kingdom', name: 'Coral Kingdom', x:  120, z:  -40, built: false },
+  { id: 'coral-kingdom', name: 'Coral Kingdom', x:  120, z:  -40, built: true },
   { id: 'whale-valley',  name: 'Whale Valley',  x:  -20, z: -150, built: false },
-  { id: 'crystal-abyss', name: 'Crystal Abyss', x: -130, z:  -60, built: false },
-  { id: 'lost-atlantis', name: 'Lost Atlantis', x: -110, z:  110, built: false },
-  { id: 'silent-forest', name: 'Silent Forest', x:   60, z:  130, built: false },
+  { id: 'crystal-abyss', name: 'Crystal Abyss', x: -130, z:  -60, built: true },
+  { id: 'lost-atlantis', name: 'Lost Atlantis', x: -110, z:  110, built: true },
+  { id: 'silent-forest', name: 'Silent Forest', x:   60, z:  130, built: true },
   { id: 'eternal-deep',  name: 'Eternal Deep',  x:  170, z:  150, built: false },
 ];
 
@@ -720,6 +708,7 @@ const QUALITY = {
   low:    { pixelRatio: 1,   fogFar: 95,  far: 170, particles: 250,  fish: 60,  seaweed: 450,  coral: 260, rocks: 40,  rays: 0, jelly: 5  },
   medium: { pixelRatio: 1.5, fogFar: 130, far: 220, particles: 600,  fish: 150, seaweed: 900,  coral: 520, rocks: 70,  rays: 5, jelly: 9  },
   high:   { pixelRatio: 2,   fogFar: 180, far: 300, particles: 1100, fish: 300, seaweed: 1600, coral: 900, rocks: 100, rays: 9, jelly: 14 },
+  ultra:  { pixelRatio: 2.5, fogFar: 240, far: 380, particles: 1800, fish: 450, seaweed: 2400, coral: 1400, rocks: 140, rays: 12, jelly: 20 },
 };
 
 class GameScene {
@@ -849,6 +838,7 @@ class Ocean {
       ['Menanam rumput laut…', () => this._buildSeaweed(q)],
       ['Menumbuhkan terumbu karang…', () => this._buildCoral(q)],
       ['Menata batu karang…', () => this._buildRocks(q)],
+      ['Membangun lokasi tersembunyi…', () => this._buildLandmarks(q)],
       ['Menyebar partikel air…', () => this._buildParticles(q)],
       ['Melepas ikan-ikan…', () => this._buildFish(q)],
       ['Menyalakan ubur-ubur…', () => this._buildJellies(q)],
@@ -1087,6 +1077,100 @@ class Ocean {
     mesh.instanceMatrix.needsUpdate = true;
     mesh.instanceColor.needsUpdate = true;
     this.dynGroup.add(mesh);
+  }
+
+  // ---------- Lokasi tersembunyi: terumbu raksasa, lengkung batu kristal, bangkai kapal, hutan kelp ----------
+  _buildLandmarks(q) {
+    const rng = mulberry32(777);
+    const G = this.dynGroup;
+    const jit = (geo, k) => {
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const n = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
+        const f = 1 - k + (n - Math.floor(n)) * 2 * k;
+        p.setXYZ(i, x * f, y * f, z * f);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const mat = (c, extra) => new THREE.MeshLambertMaterial(Object.assign({ color: c, flatShading: true }, extra || {}));
+    const put = (mesh, x, y, z, rx, ry, rz) => { mesh.position.set(x, y, z); mesh.rotation.set(rx || 0, ry || 0, rz || 0); G.add(mesh); return mesh; };
+
+    // 1) Terumbu karang raksasa (Coral Kingdom)
+    {
+      const cx = 120, cz = -40, cols = [0xff6f91, 0xffa94d, 0xb06cff, 0xff5d73, 0x4dd6c1];
+      const n = 6 + Math.round(q.coral / 150);
+      for (let i = 0; i < n; i++) {
+        const a = rng() * Math.PI * 2, r = 4 + rng() * 22;
+        const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, base = terrainHeight(x, z) - 1;
+        const c = cols[Math.floor(rng() * cols.length)], H = 10 + rng() * 14, blobs = 5 + Math.floor(rng() * 3);
+        for (let b = 0; b < blobs; b++) {
+          const t = b / blobs, s0 = (3.2 - t * 2.2) * (0.8 + rng() * 0.5);
+          const m = new THREE.Mesh(jit(new THREE.IcosahedronGeometry(s0, 1), 0.18), mat(c));
+          put(m, x + (rng() - 0.5) * 1.6, base + t * H, z + (rng() - 0.5) * 1.6);
+        }
+      }
+    }
+
+    // 2) Lengkung batu bergua dengan kristal (Crystal Abyss)
+    {
+      const cx = -130, cz = -60, y0 = terrainHeight(cx, cz);
+      const rock = mat(0x34434d);
+      put(new THREE.Mesh(new THREE.TorusGeometry(11, 3.6, 8, 14, Math.PI), rock), cx, y0, cz, 0, 0.5, 0);
+      for (const sd of [-1, 1]) {
+        const px = cx + Math.cos(0.5) * 11 * sd, pz = cz - Math.sin(0.5) * 11 * sd;
+        put(new THREE.Mesh(jit(new THREE.IcosahedronGeometry(5, 1), 0.2), rock), px, terrainHeight(px, pz) + 1, pz).scale.set(1, 1.7, 1);
+      }
+      const cry = mat(0x39d0ff, { emissive: 0x1a90c8, flatShading: true });
+      for (let i = 0; i < 16; i++) {
+        const a = rng() * Math.PI * 2, r = 3 + rng() * 14, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+        const h = 1.5 + rng() * 3.5;
+        const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.8, 0), cry);
+        m.scale.set(1, h, 1);
+        put(m, x, terrainHeight(x, z) + h * 0.6, z, (rng() - 0.5) * 0.5, rng() * 3, (rng() - 0.5) * 0.5);
+      }
+    }
+
+    // 3) Bangkai kapal + pilar reruntuhan (Lost Atlantis)
+    {
+      const cx = -110, cz = 110, y0 = terrainHeight(cx, cz);
+      const wood = mat(0x4a3320), dark = mat(0x2f2118), moss = mat(0x3f6b4a);
+      const ship = new THREE.Group();
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.2, 20), wood); hull.position.y = 1.2; ship.add(hull);
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(2.9, 6, 4), wood); bow.rotation.set(Math.PI / 2, Math.PI / 4, 0); bow.position.set(0, 1.2, -12.5); bow.scale.set(1, 1, 0.55); ship.add(bow);
+      for (let i = 0; i < 7; i++) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 0.35), dark);
+        rib.position.set(i % 2 ? 2.7 : -2.7, 4.2, -8 + i * 2.6); rib.rotation.z = (i % 2 ? -1 : 1) * (0.1 + rng() * 0.15); ship.add(rib);
+      }
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 14, 6), dark); mast.position.set(0, 7, 2); mast.rotation.z = 0.5; ship.add(mast);
+      const yard = new THREE.Mesh(new THREE.BoxGeometry(7, 0.25, 0.25), dark); yard.position.set(-3.1, 11.5, 2); yard.rotation.z = 0.5; ship.add(yard);
+      for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.1, 8), wood); b.position.set(rng() * 3 - 1.5, 3.2, -4 + rng() * 9); ship.add(b); }
+      const patch = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.2, 9), moss); patch.position.set(0, 2.9, 3); ship.add(patch);
+      ship.position.set(cx, y0 + 0.4, cz); ship.rotation.set(0.12, 0.7, 0.28); G.add(ship);
+      const stone = mat(0x7d8c8c);
+      for (let i = 0; i < 9; i++) {
+        const a = i / 9 * Math.PI * 2, x = cx + Math.cos(a) * 24, z = cz + Math.sin(a) * 24, h = 4 + rng() * 6;
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, h, 8), stone);
+        put(col, x, terrainHeight(x, z) + h / 2 - 0.4, z, (rng() - 0.5) * 0.3, 0, (rng() - 0.5) * 0.3);
+      }
+    }
+
+    // 4) Hutan rumput laut tinggi yang bergoyang (Silent Forest)
+    {
+      const cx = 60, cz = 130, n = Math.round(q.seaweed * 0.2) + 80;
+      const geo = new THREE.PlaneGeometry(0.5, 1, 1, 8); geo.translate(0, 0.5, 0);
+      const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * (1 - p.getY(i) * 0.7));
+      const mesh = new THREE.InstancedMesh(geo, makeSwayMaterial(this.uniforms, 0.02), n);
+      const m = new THREE.Matrix4(), qt = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+      for (let i = 0; i < n; i++) {
+        const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * 26, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+        e.set(0, rng() * Math.PI * 2, 0); qt.setFromEuler(e);
+        m.compose(new THREE.Vector3(x, terrainHeight(x, z) - 0.1, z), qt, new THREE.Vector3(1.2 + rng() * 0.8, 9 + rng() * 10, 1));
+        mesh.setMatrixAt(i, m); col.setHSL(0.27 + rng() * 0.1, 0.45, 0.2 + rng() * 0.12); mesh.setColorAt(i, col);
+      }
+      mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; G.add(mesh);
+    }
   }
 
   // ---------- Partikel melayang (selalu mengelilingi kamera) ----------
@@ -1797,7 +1881,7 @@ class AudioManager {
 // ui.js — pengaturan tersimpan (localStorage), layar, panel, toast, loading screen, indikator FPS.
 
 const KEY = 'deepblue.settings.v1';
-const QUALITIES = ['low', 'medium', 'high'];
+const QUALITIES = ['low', 'medium', 'high', 'ultra'];
 
 function autoQuality() {
   const cores = navigator.hardwareConcurrency || 4;
@@ -1809,7 +1893,7 @@ function autoQuality() {
 
 class Settings {
   constructor() {
-    this.v = { quality: autoQuality(), music: 0.6, sfx: 0.8, muted: false, sensitivity: 1, showFps: false };
+    this.v = { quality: autoQuality(), music: 0.6, sfx: 0.8, muted: false, sensitivity: 1, showFps: false, autoGfx: true };
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) Object.assign(this.v, JSON.parse(raw));
@@ -1946,7 +2030,7 @@ class UI {
     segs.forEach((b) =>
       b.addEventListener('click', () => {
         this.h.onClickSound();
-        if (b.dataset.quality !== s.v.quality) s.set('quality', b.dataset.quality);
+        if (b.dataset.quality !== s.v.quality) { s.set('autoGfx', false); $('set-auto').checked = false; s.set('quality', b.dataset.quality); }
         markQuality();
       })
     );
@@ -1968,6 +2052,7 @@ class UI {
     };
     bindCheck('set-mute', 'muted');
     bindCheck('set-fps', 'showFps');
+    bindCheck('set-auto', 'autoGfx');
   }
 }
 
@@ -2342,7 +2427,7 @@ for (const sp of FS) {
     sp.ceil = sp.ry + 0.3;
   }
 }
-const FAUNA_SCALE = { low: 0.5, medium: 0.75, high: 1 };
+const FAUNA_SCALE = { low: 0.5, medium: 0.75, high: 1, ultra: 1.4 };
 const POD_SLOTS = [[0, 0], [-3, -3.5], [3, -3.5], [-6, -7], [6, -7]];
 
 function swimMaterial(sp) {
@@ -3712,10 +3797,30 @@ class Game {
     this.rebuilding = false;
   }
 
+  // Grafis otomatis: jika rata-rata FPS rendah dua jendela 5 detik berturut-turut, turunkan satu tingkat preset.
+  _autoGfx(dt) {
+    if (!this.settings.v.autoGfx || this.state !== 'preview' || document.hidden) { this._agT = 0; this._agN = 0; return; }
+    this._agT = (this._agT || 0) + dt;
+    this._agN = (this._agN || 0) + 1;
+    if (this._agT < 5) return;
+    const fps = this._agN / this._agT;
+    this._agT = 0; this._agN = 0;
+    this._agLow = fps < 24 ? (this._agLow || 0) + 1 : 0;
+    if (this._agLow < 2) return;
+    this._agLow = 0;
+    const order = ['low', 'medium', 'high', 'ultra'];
+    const i = order.indexOf(this.settings.v.quality);
+    if (i <= 0) return;
+    this.ui.toast('Grafis diturunkan otomatis ke ' + order[i - 1].toUpperCase() + ' agar lebih lancar.');
+    this.settings.set('quality', order[i - 1]);
+    document.querySelectorAll('[data-quality]').forEach((b) => b.classList.toggle('is-on', b.dataset.quality === order[i - 1]));
+  }
+
   _frame(now) {
     const dt = Math.min((now - this.last) / 1000, 0.05);
     this.last = now;
-    if (this.rebuilding) return;
+    if (this.rebuilding) { this._agT = 0; this._agN = 0; return; }
+    this._autoGfx(dt);
 
     if (this.state === 'preview') {
       this.diver.update(dt, this.input, this.rig.yaw, this.rig.pitch);
