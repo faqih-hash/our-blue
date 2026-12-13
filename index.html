@@ -396,10 +396,10 @@ html, body {
 
 
 /* ---------- Kontrol berenang (Tahap 2) ---------- */
-#joy { position: absolute; left: calc(var(--sal) + 28px); bottom: calc(var(--sab) + 26px); width: 132px; height: 132px; border-radius: 50%; background: var(--glass); border: 1px solid var(--line); pointer-events: auto; touch-action: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-#joy-knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(143, 227, 239, 0.5); border: 1px solid var(--cyan); }
-.vbtns { position: absolute; right: calc(var(--sar) + 28px); bottom: calc(var(--sab) + 26px); display: flex; flex-direction: column; gap: 14px; }
-.vbtn { pointer-events: auto; touch-action: none; width: 66px; height: 66px; border-radius: 50%; font: inherit; font-size: 24px; color: var(--pearl); background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#joy { position: absolute; left: calc(var(--sal) + clamp(14px, 2.2vw, 28px)); bottom: calc(var(--sab) + clamp(14px, 2.2vw, 26px)); width: clamp(96px, 15vh, 116px); height: clamp(96px, 15vh, 116px); border-radius: 50%; background: rgba(7, 30, 52, .58); border: 1px solid rgba(143, 227, 239, .55); box-shadow: inset 0 0 22px rgba(61,190,207,.12), 0 5px 22px rgba(0,0,0,.24); pointer-events: auto; touch-action: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#joy-knob { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; margin: -22% 0 0 -22%; border-radius: 50%; background: rgba(143, 227, 239, 0.48); border: 1px solid var(--cyan); box-shadow: 0 0 16px rgba(98,241,216,.22); }
+.vbtns { position: absolute; right: calc(var(--sar) + clamp(14px, 2.2vw, 28px)); bottom: calc(var(--sab) + clamp(14px, 2.2vw, 26px)); display: flex; flex-direction: column; gap: clamp(8px, 1.5vh, 11px); }
+.vbtn { pointer-events: auto; touch-action: none; width: clamp(52px, 8.2vh, 60px); height: clamp(52px, 8.2vh, 60px); border-radius: 50%; font: inherit; font-size: clamp(19px, 3vh, 23px); color: var(--pearl); background: rgba(7, 30, 52, .64); border: 1px solid rgba(143, 227, 239, .55); box-shadow: 0 5px 18px rgba(0,0,0,.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .vbtn:active, .vbtn.is-held { background: rgba(31, 181, 198, 0.45); }
 .depthchip { position: absolute; top: calc(var(--sat) + 16px); right: calc(var(--sar) + 20px); pointer-events: none; }
 #preview-hud .hint { bottom: auto; top: calc(var(--sat) + 16px); width: min(420px, calc(100% - 300px)); animation: hintfade 1.2s ease 10s forwards; }
@@ -407,13 +407,13 @@ html, body {
 .minimap { position: absolute; top: calc(var(--sat) + 112px); left: calc(var(--sal) + 20px); width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--line); box-shadow: 0 2px 12px rgba(0,0,0,0.4); pointer-events: auto; background: rgba(6,26,51,0.6); }
 .bigmap { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; background: rgba(2, 10, 22, 0.74); }
 .bigmap.is-open { display: flex; }
-#bigmap-cv { width: min(82vh, 82vw, 640px); height: min(82vh, 82vw, 640px); border-radius: 50%; box-shadow: 0 0 0 3px rgba(160, 230, 245, 0.55), 0 8px 40px rgba(0, 0, 0, 0.6); }
+#bigmap-cv { width: min(94vw, 1080px); height: auto; max-height: 84vh; aspect-ratio: 900 / 620; object-fit: contain; border-radius: 18px; border: 1px solid rgba(145,225,235,.65); box-shadow: 0 0 0 2px rgba(160,230,245,.18), 0 18px 60px rgba(0,0,0,.65); background:#061a33; }
 .timechip { position: absolute; top: calc(var(--sat) + 64px); right: calc(var(--sar) + 20px); }
 
 /* ---- Peta ---- */
-.mapchip { position: absolute; top: calc(var(--sat) + 112px); left: calc(var(--sal) + 20px); }
+.mapchip { position: absolute; top: calc(var(--sat) + 236px); left: calc(var(--sal) + 20px); pointer-events: auto; }
 .mapcard { width: min(400px, 100%); }
-#map-cv { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 10px; border-radius: 16px; border: 1px solid var(--line); }
+#map-cv { display: block; width: 100%; max-width: 520px; height: auto; aspect-ratio: 1; margin: 0 auto 10px; border-radius: 16px; border: 1px solid rgba(145,225,235,.55); box-shadow: inset 0 0 28px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.22); background:#061a33; }
 
 /* ---- Multiplayer ---- */
 .netchip { position: absolute; top: calc(var(--sat) + 64px); left: calc(var(--sal) + 20px); font-size: 12px; letter-spacing: 0.04em; }
@@ -441,6 +441,231 @@ html, body {
 .jitem.is-locked { opacity: 0.55; }
 .jtag { font-size: 10px; letter-spacing: 0.12em; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); margin-left: 8px; vertical-align: middle; opacity: 0.85; }
 .jmeta { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.8; margin-top: 6px; }
+
+/* ---------- HUD & panel polish ---------- */
+.jcard { background: linear-gradient(155deg, rgba(8,35,59,.98), rgba(4,19,38,.98)); border: 1px solid rgba(120,214,225,.28); }
+.jtabs button { letter-spacing: .08em; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.jitem { position: relative; margin: 8px 0; padding: 13px 14px; border: 1px solid rgba(130,210,224,.16); border-radius: 13px; background: linear-gradient(110deg, rgba(23,73,94,.38), rgba(7,29,51,.28)); }
+.jitem h3 { font-size: 14px; letter-spacing: .015em; }
+.jitem p { color: rgba(226,242,244,.72); line-height: 1.45; }
+.jitem.is-done { border-color: rgba(98,241,216,.42); background: linear-gradient(110deg, rgba(28,112,103,.25), rgba(7,29,51,.3)); }
+.jtag { font-size: 9px; font-weight: 800; letter-spacing: .09em; color: var(--cyan); border-color: rgba(98,241,216,.3); }
+.jmeta { font-variant-numeric: tabular-nums; }
+.jitem .jbar { height: 5px; background: rgba(165,216,225,.13); }
+.jitem .jbar > div { background: linear-gradient(90deg, #36b9c9, #75f0d2); box-shadow: 0 0 10px rgba(98,241,216,.25); }
+@media (max-height: 520px) {
+  #joy { width: 94px; height: 94px; } .vbtn { width: 48px; height: 48px; } .vbtns { gap: 7px; }
+  .minimap { width: 88px; height: 88px; top: calc(var(--sat) + 92px); } .mapchip { top: calc(var(--sat) + 190px); } .journalchip { top: calc(var(--sat) + 104px); }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .minimap { width: 96px; height: 96px; } .mapchip { top: calc(var(--sat) + 214px); }
+  .depthchip, .timechip, .journalchip { right: calc(var(--sar) + 14px); }
+}
+
+
+/* ===== DEEP BLUE: HUD layout inspired by polished mobile adventure games ===== */
+#preview-hud #btn-back {
+  position: absolute;
+  top: calc(var(--sat) + 14px);
+  left: calc(var(--sal) + 18px);
+  min-height: 38px;
+  padding: 8px 15px;
+  font-size: 12px;
+  letter-spacing: .08em;
+  z-index: 4;
+}
+#preview-hud .depthchip {
+  top: calc(var(--sat) + 14px);
+  right: calc(var(--sar) + 18px);
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: 12px;
+  background: rgba(5, 28, 49, .68);
+}
+#preview-hud .minimap {
+  top: calc(var(--sat) + 66px);
+  left: calc(var(--sal) + 18px);
+  width: clamp(82px, 12vh, 102px);
+  height: clamp(82px, 12vh, 102px);
+  border: 2px solid rgba(177, 235, 241, .75);
+  box-shadow: 0 0 0 4px rgba(4, 28, 49, .28), 0 8px 24px rgba(0,0,0,.28);
+}
+#preview-hud .mapchip {
+  top: calc(var(--sat) + 158px);
+  left: calc(var(--sal) + 18px);
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+#preview-hud .timechip {
+  top: calc(var(--sat) + 62px);
+  right: calc(var(--sar) + 18px);
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 11px;
+}
+#preview-hud .journalchip {
+  top: calc(var(--sat) + 62px);
+  right: calc(var(--sar) + 112px);
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 11px;
+}
+#preview-hud .netchip {
+  top: calc(var(--sat) + 108px);
+  left: calc(var(--sal) + 18px);
+  font-size: 10px;
+  padding: 6px 10px;
+  min-height: 30px;
+}
+#joy {
+  left: calc(var(--sal) + 22px);
+  bottom: calc(var(--sab) + 20px);
+  width: clamp(98px, 14vh, 112px);
+  height: clamp(98px, 14vh, 112px);
+  background: rgba(5, 31, 52, .42);
+  border-color: rgba(173, 236, 241, .48);
+  box-shadow: inset 0 0 18px rgba(61,190,207,.10), 0 8px 24px rgba(0,0,0,.24);
+}
+#joy-knob {
+  width: 48%;
+  height: 48%;
+  margin: -24% 0 0 -24%;
+  background: rgba(111, 207, 218, .42);
+}
+.vbtns {
+  right: calc(var(--sar) + 24px);
+  bottom: calc(var(--sab) + 24px);
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 12px;
+}
+.vbtn {
+  width: clamp(54px, 8vh, 64px);
+  height: clamp(54px, 8vh, 64px);
+  font-size: 21px;
+  background: rgba(5, 31, 52, .58);
+  border-color: rgba(173,236,241,.55);
+  box-shadow: 0 7px 22px rgba(0,0,0,.26);
+}
+#preview-hud .hint { display: none; }
+#toast {
+  bottom: calc(var(--sab) + 22px);
+  max-width: min(80vw, 430px);
+  text-align: center;
+  z-index: 75;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #preview-hud #btn-back { top: calc(var(--sat) + 9px); left: calc(var(--sal) + 12px); }
+  #preview-hud .depthchip { top: calc(var(--sat) + 9px); right: calc(var(--sar) + 12px); }
+  #preview-hud .minimap { top: calc(var(--sat) + 55px); left: calc(var(--sal) + 12px); width: 76px; height: 76px; }
+  #preview-hud .mapchip { top: calc(var(--sat) + 139px); left: calc(var(--sal) + 12px); }
+  #preview-hud .timechip { top: calc(var(--sat) + 53px); right: calc(var(--sar) + 12px); }
+  #preview-hud .journalchip { top: calc(var(--sat) + 53px); right: calc(var(--sar) + 96px); }
+  #preview-hud .netchip { top: calc(var(--sat) + 94px); left: calc(var(--sal) + 12px); }
+  #joy { left: calc(var(--sal) + 14px); bottom: calc(var(--sab) + 12px); width: 88px; height: 88px; }
+  #joy-knob { width: 46%; height: 46%; margin: -23% 0 0 -23%; }
+  .vbtns { right: calc(var(--sar) + 16px); bottom: calc(var(--sab) + 14px); gap: 9px; }
+  .vbtn { width: 50px; height: 50px; font-size: 18px; }
+  #toast { bottom: calc(var(--sab) + 12px); font-size: 11px; padding: 8px 12px; }
+}
+@media (orientation: portrait) {
+  #preview-hud #btn-back { top: calc(var(--sat) + 12px); left: calc(var(--sal) + 12px); }
+  #preview-hud .depthchip { top: calc(var(--sat) + 12px); right: calc(var(--sar) + 12px); max-width: 58vw; }
+  #preview-hud .minimap { top: calc(var(--sat) + 62px); left: calc(var(--sal) + 12px); width: 82px; height: 82px; }
+  #preview-hud .mapchip { top: calc(var(--sat) + 150px); left: calc(var(--sal) + 12px); }
+  #preview-hud .timechip { top: calc(var(--sat) + 60px); right: calc(var(--sar) + 12px); }
+  #preview-hud .journalchip { top: calc(var(--sat) + 104px); right: calc(var(--sar) + 12px); }
+  .vbtns { flex-direction: column; right: calc(var(--sar) + 14px); bottom: calc(var(--sab) + 20px); gap: 9px; }
+  .vbtn { width: 54px; height: 54px; }
+  #joy { left: calc(var(--sal) + 14px); bottom: calc(var(--sab) + 18px); width: 104px; height: 104px; }
+}
+
+
+/* ===== DEEP BLUE HUD: tata letak ulang tanpa menimpa elemen lain ===== */
+#preview-hud #btn-back{position:absolute;top:calc(var(--sat) + 14px);left:calc(var(--sal) + 16px);width:40px;height:40px;min-height:40px;padding:9px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:50%;z-index:8;background:rgba(4,25,45,.78);border:1px solid rgba(170,230,240,.62);}
+#preview-hud #btn-back span{display:block;width:17px;height:2px;border-radius:4px;background:#e8fbff;}
+#preview-hud .minimap{position:absolute;top:calc(var(--sat) + 13px);left:calc(var(--sal) + 64px);width:58px;height:58px;border-radius:50%;z-index:7;border:2px solid rgba(190,241,246,.86);box-shadow:0 0 0 3px rgba(3,24,43,.55),0 5px 16px rgba(0,0,0,.34);cursor:pointer;}
+#preview-hud .depthchip{top:calc(var(--sat) + 17px);left:50%;right:auto;transform:translateX(-50%);max-width:34vw;white-space:nowrap;font-size:11px;padding:7px 11px;min-height:32px;}
+#preview-hud .hud-icon{position:absolute;top:calc(var(--sat) + 13px);width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:21px;line-height:1;color:#e9fbff;background:rgba(4,28,49,.78);border:1px solid rgba(160,229,239,.62);box-shadow:0 5px 16px rgba(0,0,0,.28);z-index:8;}
+#preview-hud .timechip{right:calc(var(--sar) + 68px);}
+#preview-hud .journalchip{right:calc(var(--sar) + 16px);font-size:20px;}
+#preview-hud .time-picker{position:absolute;display:none;top:calc(var(--sat) + 64px);right:calc(var(--sar) + 14px);z-index:30;grid-template-columns:repeat(3,44px);gap:8px;padding:10px;border-radius:18px;background:rgba(3,22,40,.94);border:1px solid rgba(157,226,236,.55);box-shadow:0 12px 30px rgba(0,0,0,.38);backdrop-filter:blur(12px);}
+#preview-hud .time-picker.is-open{display:grid;}
+#preview-hud .time-picker button{width:44px;height:44px;padding:0;border-radius:50%;font-size:21px;background:rgba(28,83,106,.58);border:1px solid rgba(154,224,236,.45);color:#fff;}
+#preview-hud .time-picker button:active{background:rgba(40,173,188,.65);}
+#preview-hud .vbtns{right:calc(var(--sar) + 34px);bottom:calc(var(--sab) + 26px);display:flex;flex-direction:column;align-items:center;gap:10px;}
+#preview-hud .vbtn{width:52px;height:52px;font-size:20px;}
+#preview-hud #joy{left:calc(var(--sal) + 24px);bottom:calc(var(--sab) + 24px);}
+#preview-hud .mapchip{display:none!important;}
+@media (orientation:landscape) and (max-height:520px){#preview-hud #btn-back{top:calc(var(--sat) + 9px);left:calc(var(--sal) + 10px);width:36px;height:36px;min-height:36px;}#preview-hud .minimap{top:calc(var(--sat) + 9px);left:calc(var(--sal) + 54px);width:48px;height:48px;}#preview-hud .hud-icon{top:calc(var(--sat) + 9px);width:38px;height:38px;min-height:38px;}#preview-hud .timechip{right:calc(var(--sar) + 58px);}#preview-hud .journalchip{right:calc(var(--sar) + 10px);}#preview-hud .depthchip{top:calc(var(--sat) + 11px);}#preview-hud .vbtns{right:calc(var(--sar) + 26px);bottom:calc(var(--sab) + 14px);gap:7px;}#preview-hud .vbtn{width:46px;height:46px;}#preview-hud #joy{left:calc(var(--sal) + 14px);bottom:calc(var(--sab) + 12px);width:88px;height:88px;}}
+@media (orientation:portrait){#preview-hud .depthchip{top:calc(var(--sat) + 75px);left:calc(var(--sal) + 14px);transform:none;max-width:56vw;}#preview-hud .time-picker{top:calc(var(--sat) + 64px);right:calc(var(--sar) + 12px);}}
+
+
+/* ===== HUD touch fix + ukuran radar dan posisi tombol vertikal ===== */
+#preview-hud .minimap,
+#preview-hud .hud-icon,
+#preview-hud .vbtns,
+#preview-hud .vbtn { pointer-events: auto !important; }
+#preview-hud .minimap {
+  top: calc(var(--sat) + 12px); left: calc(var(--sal) + 66px);
+  width: clamp(76px, 10vh, 90px); height: clamp(76px, 10vh, 90px);
+  z-index: 12; touch-action: manipulation;
+}
+#preview-hud .timechip, #preview-hud .journalchip { z-index: 14; touch-action: manipulation; }
+#preview-hud .time-picker { z-index: 25; pointer-events: auto; }
+#preview-hud .vbtns {
+  right: calc(var(--sar) + 62px); bottom: calc(var(--sab) + 26px);
+  display: flex; flex-direction: column; align-items: center;
+  gap: 10px; z-index: 15;
+}
+#preview-hud .vbtn { touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #preview-hud .minimap { top: calc(var(--sat) + 9px); left: calc(var(--sal) + 54px); width: 68px; height: 68px; }
+  #preview-hud .vbtns { right: calc(var(--sar) + 48px); bottom: calc(var(--sab) + 14px); }
+}
+@media (orientation: portrait) {
+  #preview-hud .minimap { top: calc(var(--sat) + 12px); left: calc(var(--sal) + 66px); width: 82px; height: 82px; }
+  #preview-hud .vbtns { right: calc(var(--sar) + 54px); bottom: calc(var(--sab) + 24px); }
+}
+
+
+/* ===== DEEP BLUE HUD v6: ukuran dan posisi kontrol sentuh ===== */
+#preview-hud #btn-back {
+  top: calc(var(--sat) + 6px) !important;
+  left: calc(var(--sal) + 6px) !important;
+}
+#preview-hud .minimap {
+  top: calc(var(--sat) + 8px) !important;
+  left: calc(var(--sal) + 62px) !important;
+  width: clamp(90px, 12vh, 104px) !important;
+  height: clamp(90px, 12vh, 104px) !important;
+}
+#preview-hud .vbtns {
+  right: calc(var(--sar) + 58px) !important;
+  bottom: calc(var(--sab) + 26px) !important;
+  gap: 12px !important;
+}
+#preview-hud .vbtn {
+  width: 62px !important;
+  height: 62px !important;
+  min-width: 62px !important;
+  min-height: 62px !important;
+  font-size: 23px !important;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #preview-hud #btn-back { top: calc(var(--sat) + 5px) !important; left: calc(var(--sal) + 5px) !important; }
+  #preview-hud .minimap { top: calc(var(--sat) + 6px) !important; left: calc(var(--sal) + 50px) !important; width: 76px !important; height: 76px !important; }
+  #preview-hud .vbtns { right: calc(var(--sar) + 42px) !important; bottom: calc(var(--sab) + 12px) !important; gap: 8px !important; }
+  #preview-hud .vbtn { width: 54px !important; height: 54px !important; min-width: 54px !important; min-height: 54px !important; font-size: 20px !important; }
+}
+@media (orientation: portrait) {
+  #preview-hud #btn-back { top: calc(var(--sat) + 6px) !important; left: calc(var(--sal) + 6px) !important; }
+  #preview-hud .minimap { top: calc(var(--sat) + 8px) !important; left: calc(var(--sal) + 62px) !important; width: 96px !important; height: 96px !important; }
+  #preview-hud .vbtns { right: calc(var(--sar) + 50px) !important; bottom: calc(var(--sab) + 24px) !important; gap: 11px !important; }
+  #preview-hud .vbtn { width: 60px !important; height: 60px !important; min-width: 60px !important; min-height: 60px !important; font-size: 22px !important; }
+}
 </style>
 
   <!-- Three.js dimuat dari CDN lewat import map (tidak perlu npm/build di HP) -->
@@ -573,12 +798,20 @@ html, body {
 
   <!-- HUD PRATINJAU DUNIA -->
   <div id="preview-hud" class="screen">
-    <button id="btn-back" class="chip">‹ Menu</button>
-    <p class="hint">Joystick kiri untuk berenang. Geser layar untuk melihat sekeliling. Tombol ▲ ▼ untuk naik dan turun.</p>
+    <button id="btn-back" class="chip" aria-label="Menu" title="Menu"><span></span><span></span><span></span></button>
+    <p class="hint">Joystick kiri untuk berenang. Geser layar untuk melihat sekeliling. Tombol panah kanan untuk naik dan turun.</p>
     <div id="depth" class="chip depthchip">Kedalaman 0 m</div>
-    <canvas id="minimap" class="minimap" width="168" height="168" aria-label="Minimap"></canvas>
-    <button id="btn-time" class="chip timechip">🕒 Siang</button>
-    <button id="btn-journal" class="chip journalchip">📖 Jurnal</button>
+    <canvas id="minimap" class="minimap" width="168" height="168" aria-label="Peta mini, ketuk untuk membuka peta besar" title="Buka peta"></canvas>
+    <button id="btn-time" class="hud-icon timechip" aria-label="Pilih waktu" title="Pilih waktu">🕒</button>
+    <button id="btn-journal" class="hud-icon journalchip" aria-label="Jurnal dan misi" title="Jurnal dan misi">📖</button>
+    <div id="time-picker" class="time-picker" aria-label="Pilih waktu dunia">
+      <button data-time="auto" title="Otomatis" aria-label="Otomatis">⟳</button>
+      <button data-time="morning" title="Pagi" aria-label="Pagi">🌅</button>
+      <button data-time="noon" title="Siang" aria-label="Siang">☀️</button>
+      <button data-time="afternoon" title="Sore" aria-label="Sore">🌤️</button>
+      <button data-time="dusk" title="Senja" aria-label="Senja">🌇</button>
+      <button data-time="night" title="Malam" aria-label="Malam">🌙</button>
+    </div>
     <button id="net-chip" class="chip netchip" style="display:none"></button>
     <div id="joy"><div id="joy-knob"></div></div>
     <div class="vbtns">
@@ -651,11 +884,11 @@ html, body {
   <!-- PANEL: JURNAL (QUEST + ENSIKLOPEDIA) -->
   <div id="panel-journal" class="panel">
     <div class="card jcard">
-      <h2>Jurnal Penyelam</h2>
+      <h2>Buku Petualangan</h2>
       <div class="jlevel"><span id="jr-level"></span><div class="jbar"><div id="jr-xp"></div></div></div>
       <div class="seg jtabs">
-        <button data-jtab="quest" class="is-on">Quest</button>
-        <button data-jtab="ensi">Ensiklopedia</button>
+        <button data-jtab="quest" class="is-on">Misi</button>
+        <button data-jtab="ensi">Bestiarium</button>
       </div>
       <div id="jr-body"></div>
       <button class="btn btn-small" data-close>Tutup</button>
@@ -697,7 +930,7 @@ html, body {
     </div>
   </div>
 
-  <div id="bigmap" class="bigmap"><canvas id="bigmap-cv" width="640" height="640"></canvas></div>
+  <div id="bigmap" class="bigmap"><canvas id="bigmap-cv" width="900" height="620" aria-label="Atlas bawah laut DEEP BLUE"></canvas></div>
 <script type="module">
 // Muat Three.js: coba beberapa CDN berurutan.
 const THREE_URLS = [
@@ -1530,57 +1763,57 @@ class Ocean {
     }
   }
 
-  // ---------- Paus biru (badan dari segmen ellipsoid yang bergelombang) ----------
+  // ---------- Paus biru: siluet kontinu, kepala lebar, badan meruncing, dan fluke alami ----------
   _buildWhale() {
-    const N = 9;
-    const radii = [0.5, 0.8, 1.2, 1.7, 2.1, 2.4, 2.5, 2.2, 1.4];
-    const spacing = 2.7;
-
-    // Satu bola dengan warna vertex: punggung biru tua -> perut putih kebiruan
-    const geo = new THREE.SphereGeometry(1, 18, 12);
-    const cols = new Float32Array(geo.attributes.position.count * 3);
-    const back = new THREE.Color(0x3d6f9c);
-    const belly = new THREE.Color(0xcfe0ee);
-    const c = new THREE.Color();
-    for (let i = 0; i < geo.attributes.position.count; i++) {
-      const y = geo.attributes.position.getY(i);
-      c.copy(belly).lerp(back, THREE.MathUtils.smoothstep(y, -0.55, 0.45));
-      cols.set([c.r, c.g, c.b], i * 3);
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-
     const root = new THREE.Group();
-    const segs = [];
-    for (let i = 0; i < N; i++) {
-      const m = new THREE.Mesh(geo, mat);
-      const r = radii[i];
-      m.scale.set(r, r * 0.85, spacing * 0.78);
-      m.position.z = (i - 4) * spacing;
-      segs.push(m);
-      root.add(m);
+    const bodyGeo = new THREE.BufferGeometry();
+    const rings = 48, sides = 32, verts = [], cols = [], indices = [];
+    const blue = new THREE.Color(0x477f9e), belly = new THREE.Color(0xd0e0e6), c = new THREE.Color();
+    // Profil dari pangkal ekor (-Z) menuju kepala (+Z), bukan deretan bola yang tampak seperti manik-manik.
+    const profile = [[-13,.07,.09],[-12.2,.16,.15],[-11,.24,.22],[-9,.38,.34],[-7,.62,.52],[-5,.9,.72],[-3,1.18,.9],[-1,1.42,1.05],[1,1.58,1.16],[3.5,1.66,1.2],[6,1.62,1.15],[8.5,1.48,1.02],[10.5,1.24,.82],[11.8,.92,.62],[12.7,.48,.34],[13,.08,.09]];
+    const sample = (z, axis) => { for(let j=0;j<profile.length-1;j++){const a=profile[j],b=profile[j+1];if(z>=a[0]&&z<=b[0]){const k=(z-a[0])/(b[0]-a[0]);return THREE.MathUtils.lerp(a[axis],b[axis],k);}} return z< -12?profile[0][axis]:profile[profile.length-1][axis]; };
+    for(let i=0;i<=rings;i++){
+      const z=-13+26*i/rings, rx=sample(z,1), ry=sample(z,2);
+      for(let j=0;j<=sides;j++){
+        const a=j/sides*Math.PI*2, x=Math.cos(a)*rx, y=Math.sin(a)*ry;
+        verts.push(x,y,z);
+        c.copy(belly).lerp(blue,THREE.MathUtils.smoothstep(y/Math.max(ry,.01),-.12,.58));
+        cols.push(c.r,c.g,c.b);
+        if(i<rings&&j<sides){const q=i*(sides+1)+j;indices.push(q,q+sides+1,q+1,q+1,q+sides+1,q+sides+2);}
+      }
     }
-
-    // Ekor (fluke) menempel di segmen paling belakang
-    const fluke = new THREE.Mesh(geo, mat);
-    fluke.scale.set(3.4, 0.14, 1.2);
-    fluke.position.set(0, 0, segs[0].position.z - 1.9);
+    bodyGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    bodyGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+    bodyGeo.setIndex(indices); bodyGeo.computeVertexNormals();
+    const bodyMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:.02});
+    const body=new THREE.Mesh(bodyGeo,bodyMat); root.add(body);
+    // Ekor paus horizontal dengan dua lobus membulat.
+    const finMat=new THREE.MeshStandardMaterial({color:0x3d718f,roughness:.82,side:THREE.DoubleSide});
+    const fluke=new THREE.Group();
+    for(const side of [-1,1]){
+      const shape=new THREE.Shape(); shape.moveTo(0,0); shape.quadraticCurveTo(side*1.8,.35,side*4.0,1.15); shape.quadraticCurveTo(side*3.35,.15,side*2.05,-.42); shape.quadraticCurveTo(side*.72,-.58,0,0);
+      const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape,16),finMat); mesh.rotation.x=-Math.PI/2; mesh.position.set(0,-.02,-12.55); fluke.add(mesh);
+    }
     root.add(fluke);
-
-    // Sirip dada
-    const fins = [];
-    for (const side of [-1, 1]) {
-      const f = new THREE.Mesh(geo, mat);
-      f.scale.set(2.2, 0.12, 0.75);
-      f.position.set(side * 2.2, -1.2, segs[6].position.z + 0.5);
-      f.userData.side = side;
-      fins.push(f);
-      root.add(f);
+    // Sirip dada panjang dan meruncing di kedua sisi.
+    const pectoral=[];
+    for(const side of [-1,1]){
+      const sh=new THREE.Shape(); sh.moveTo(0,0); sh.quadraticCurveTo(side*1.3,-.2,side*3.5,-2.7); sh.quadraticCurveTo(side*2.2,-2.5,side*.7,-1.1); sh.quadraticCurveTo(side*.2,-.5,0,0);
+      const fin=new THREE.Mesh(new THREE.ShapeGeometry(sh,18),finMat); fin.rotation.x=-Math.PI/2; fin.position.set(side*1.05,-.42,3.2); root.add(fin); pectoral.push(fin);
     }
-
-    root.scale.setScalar(1.3);
-    this.dynGroup.add(root);
-    this.whale = { root, segs, fluke, fins, spacing, N, angle: 0.6 };
+    // Sirip punggung kecil, khas paus biru.
+    const dorsal=new THREE.Mesh(new THREE.ConeGeometry(.34,.48,12),finMat); dorsal.position.set(0,1.12,-7.0); dorsal.rotation.x=-.12; root.add(dorsal);
+    // Mata kecil di sisi kepala.
+    const eyeMat=new THREE.MeshStandardMaterial({color:0x101b25,roughness:.35});
+    for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.095,14,10),eyeMat);eye.position.set(side*1.38,.30,10.45);root.add(eye);}
+    // Garis rahang/mulut halus di tepi rostrum agar kepala terbaca sebagai paus, bukan ikan.
+    const mouthMat=new THREE.MeshStandardMaterial({color:0x263f50,roughness:.9});
+    for(const side of [-1,1]){const pts=[new THREE.Vector3(side*.18,-.38,12.65),new THREE.Vector3(side*.78,-.48,12.15),new THREE.Vector3(side*1.28,-.42,11.45),new THREE.Vector3(side*1.48,-.25,10.65)];const curve=new THREE.CatmullRomCurve3(pts);root.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,.035,6,false),mouthMat));}
+    // Lipatan ventral ringan di bawah kepala, ciri khas paus balin.
+    const grooveMat=new THREE.MeshStandardMaterial({color:0x8faebb,roughness:1,transparent:true,opacity:.42});
+    for(let n=-3;n<=3;n++){const line=new THREE.Mesh(new THREE.TorusGeometry(.72,.018,5,32,Math.PI*.72),grooveMat);line.rotation.x=Math.PI/2;line.position.set(n*.19,-.83,7.1+Math.abs(n)*.12);line.scale.set(1,.45,1);root.add(line);}
+    root.scale.setScalar(1.3); this.dynGroup.add(root);
+    this.whale={root,fluke,pectoral,angle:.6};
   }
 
   _updateWhale(dt, t) {
@@ -1599,25 +1832,13 @@ class Ocean {
     w.root.rotation.y = Math.atan2(dx, dz);
     w.root.rotation.z = Math.sin(t * 0.3) * 0.04;
 
-    // Gelombang tubuh: ekor bergerak paling besar
-    const ys = [];
-    for (let i = 0; i < w.N; i++) {
-      const amp = 1 - i / (w.N - 1);
-      ys.push(Math.sin(t * 1.1 - i * 0.6 + 3) * 1.6 * amp * amp);
+    // Gerak ekor dan sirip yang lembut agar paus terasa hidup.
+    w.fluke.rotation.z = Math.sin(t * 1.15) * 0.16;
+    w.fluke.rotation.x = Math.sin(t * 1.15 + 0.4) * 0.10;
+    for (let i = 0; i < w.pectoral.length; i++) {
+      w.pectoral[i].rotation.z = Math.sin(t * 0.75 + i * 0.8) * 0.035;
     }
-    for (let i = 0; i < w.N; i++) {
-      const prev = ys[Math.max(i - 1, 0)];
-      const next = ys[Math.min(i + 1, w.N - 1)];
-      const span = (Math.min(i + 1, w.N - 1) - Math.max(i - 1, 0)) * w.spacing || 1;
-      w.segs[i].position.y = ys[i];
-      w.segs[i].rotation.x = -Math.atan((next - prev) / span);
-    }
-    w.fluke.position.y = ys[0] * 1.15;
-    w.fluke.rotation.x = w.segs[0].rotation.x * 1.4;
-    for (const f of w.fins) {
-      f.rotation.z = f.userData.side * (0.5 + Math.sin(t * 0.8) * 0.18);
-      f.position.y = -1.2 + ys[6];
-    }
+    w.root.position.y = y + Math.sin(t * 0.65) * 0.35;
   }
 
   // ---------- Sinar matahari menembus air ----------
@@ -2451,6 +2672,14 @@ class Atmosphere {
     else { this.auto = false; this.target = TIME_PRESETS[this.pi]; }
   }
 
+  choosePreset(key) {
+    const presets={auto:null,morning:6.5,noon:12.5,afternoon:16.2,dusk:17.9,night:23};
+    if(!(key in presets)) return;
+    this.pi=Object.keys(presets).indexOf(key);
+    if(key==='auto'){this.auto=true;this.target=null;}
+    else{this.auto=false;this.target=presets[key];}
+  }
+
   label() {
     const h = this.tod;
     const n = h < 5 || h >= 19.5 ? 'Malam' : h < 10 ? 'Pagi' : h < 15 ? 'Siang' : h < 17.3 ? 'Sore' : 'Senja';
@@ -2486,6 +2715,7 @@ class Atmosphere {
     sampleSky(e, c);
     const dayF = M.smoothstep(e, 0.0, 0.35);
     const nightF = M.smoothstep(-e, -0.02, 0.2);
+    this.nightFactor = nightF;
     const under = 1 - M.smoothstep(cam.y, SURFACE_Y - 0.8, SURFACE_Y + 0.5);
 
     // warna matahari: oranye rendah, putih kebiruan tinggi; menghilang di bawah cakrawala
@@ -2685,10 +2915,21 @@ const FAUNA_SCALE = { low: 0.5, medium: 0.75, high: 1, ultra: 1.4 };
 // dan memicu "Cannot read properties of undefined (reading '0')". Hasil untuk slot 0-4 identik dengan tabel lama.
 const POD_MAX = 12; // batas wajar ukuran kelompok (pengaman bila FAUNA_SCALE/count diubah terlalu besar)
 function podSlot(slot) {
-  const k = Math.max(0, Math.floor(slot) || 0);
+  // Slot berasal dari indeks loop Fauna.build. Normalisasi dan batasi agar
+  // perubahan jumlah kawanan tidak pernah menghasilkan posisi undefined.
+  const raw = Number.isFinite(slot) ? Math.floor(slot) : 0;
+  const k = Math.min(POD_MAX - 1, Math.max(0, raw));
   if (k === 0) return [0, 0];
   const row = Math.ceil(k / 2), side = k % 2 ? -1 : 1;
   return [side * 3 * row, -3.5 * row];
+}
+
+// Pemeriksaan bentuk posisi kawanan sejak modul dimuat, bukan menunggu loop animasi.
+for (let i = 0; i < POD_MAX; i++) {
+  const p = podSlot(i);
+  if (!Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite)) {
+    throw new Error('Konfigurasi formasi kawanan tidak valid pada slot ' + i);
+  }
 }
 
 function swimMaterial(sp) {
@@ -3199,6 +3440,7 @@ class SwimInput {
       b.addEventListener('pointerdown', on);
       b.addEventListener('pointerup', off);
       b.addEventListener('pointercancel', off);
+      b.addEventListener('pointerleave', (e) => { if (e.buttons === 0) off(); });
       b.addEventListener('lostpointercapture', off);
     };
     hold('btn-up', 'up');
@@ -3229,47 +3471,69 @@ class Diver {
     this.phase = 0;
     this.t = 0;
     this.atSurface = false;
+    this.sprintBlend = 0; this.sprinting = false;
     this._build();
     this.group.visible = false;
     scene.add(this.group);
   }
 
   _build() {
-    const M = (c) => new THREE.MeshLambertMaterial({ color: c });
-    const suit = M(this.suitColor || 0x1b5a82), skin = M(0xe2b08a), tank = M(0xe0b43c), fin = M(0x1fb5c6);
-    const glass = new THREE.MeshLambertMaterial({ color: 0x8fe3ef, emissive: 0x1a6070 });
-    const m = (this.model = new THREE.Group());
-    this.group.add(m);
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.7, 6, 14), suit);
-    torso.rotation.x = Math.PI / 2;
-    m.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), skin);
-    head.position.set(0, 0.02, -0.78);
-    m.add(head);
-    const mask = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.1), glass);
-    mask.position.set(0, 0.04, -0.95);
-    m.add(mask);
-    const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.7, 12), tank);
-    tk.rotation.x = Math.PI / 2;
-    tk.position.set(0, 0.3, 0.05);
-    m.add(tk);
-    this.legs = []; this.arms = [];
-    for (const sd of [-1, 1]) {
-      const leg = new THREE.Group();
-      leg.position.set(sd * 0.12, 0, 0.55);
-      const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.5, 4, 8), suit);
-      th.rotation.x = Math.PI / 2; th.position.z = 0.3;
-      const fn = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.38), fin);
-      fn.position.z = 0.78;
-      leg.add(th, fn);
-      m.add(leg); this.legs.push(leg);
-      const arm = new THREE.Group();
-      arm.position.set(sd * 0.34, 0, -0.4);
-      const am = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.45, 4, 8), suit);
-      am.rotation.x = Math.PI / 2; am.position.z = 0.3;
-      arm.add(am);
-      m.add(arm); this.arms.push(arm);
+    const mat=(c,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+    const suit=mat(this.suitColor||0x174f70), suitDark=mat(0x102f46), skin=mat(0xc9916d), tank=mat(0xb9c4c9,.38,.65), rubber=mat(0x101c27), glass=new THREE.MeshStandardMaterial({color:0x77d8e8,roughness:.18,metalness:.18,transparent:true,opacity:.78,emissive:0x103d4b});
+    const m=this.model=new THREE.Group(); this.group.add(m);
+    // Torso dan pinggang dibuat terpisah supaya siluet manusia tidak menyerupai kapsul.
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.52,7,16),suit); torso.rotation.x=Math.PI/2; m.add(torso);
+    const pelvis=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),suitDark); pelvis.scale.set(1,.78,1.05); pelvis.position.z=.43; m.add(pelvis);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.16,12),skin); neck.position.set(0,.02,-.53); m.add(neck);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),skin); head.scale.set(.92,1.08,.92); head.position.set(0,.035,-.72); m.add(head);
+    // Masker kaca dan strap.
+    const mask=new THREE.Mesh(new THREE.BoxGeometry(.31,.13,.11),glass); mask.position.set(0,.055,-.86); m.add(mask);
+    const strap=new THREE.Mesh(new THREE.BoxGeometry(.35,.055,.055),rubber); strap.position.set(0,.09,-.76); m.add(strap);
+    // Tabung oksigen dengan harness dan regulator.
+    const tk=new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,.72,16),tank); tk.rotation.x=Math.PI/2; tk.position.set(0,.24,.12); m.add(tk);
+    const harness=new THREE.Mesh(new THREE.BoxGeometry(.48,.11,.12),rubber); harness.position.set(0,.25,.18); m.add(harness);
+    const reg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.12,10),tank); reg.rotation.x=Math.PI/2; reg.position.set(.19,-.02,-.72); m.add(reg);
+    this.legs=[]; this.arms=[];
+    for(const side of [-1,1]){
+      const leg=new THREE.Group(); leg.position.set(side*.13,0,.48);
+      const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.34,5,10),suit); thigh.rotation.x=Math.PI/2; thigh.position.z=.2;
+      const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.082,.3,5,10),suitDark); shin.rotation.x=Math.PI/2; shin.position.z=.52;
+      const boot=new THREE.Mesh(new THREE.BoxGeometry(.18,.1,.3),rubber); boot.position.set(0,-.015,.78);
+      const fin=new THREE.Mesh(new THREE.BoxGeometry(.27,.035,.42),mat(0x16a5b4)); fin.position.set(0,-.015,.96);
+      leg.add(thigh,shin,boot,fin); m.add(leg); this.legs.push(leg);
+      const arm=new THREE.Group(); arm.position.set(side*.29,0,-.36);
+      const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.27,5,10),suit); upper.rotation.x=Math.PI/2; upper.position.set(side*.04,0,.16);
+      const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.067,.24,5,10),suitDark); fore.rotation.x=Math.PI/2; fore.position.set(side*.07,0,.45);
+      const glove=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),rubber); glove.position.set(side*.07,0,.62);
+      arm.add(upper,fore,glove); m.add(arm); this.arms.push(arm);
     }
+    // Lamp kepala: sorot hanya aktif saat malam, target diarahkan ke depan penyelam.
+    this.headLamp=new THREE.SpotLight(0xc9f4ff,0,28,Math.PI/7,.42,1.4);
+    this.headLamp.position.set(0,.17,-.88); this.headLamp.castShadow=false;
+    this.headLampTarget=new THREE.Object3D(); this.headLampTarget.position.set(0,-.3,-12);
+    m.add(this.headLamp,this.headLampTarget); this.headLamp.target=this.headLampTarget;
+    this.lampGlow=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:0xdffaff})); this.lampGlow.position.copy(this.headLamp.position); m.add(this.lampGlow);
+    // Arus air sprint: garis turbulensi dan gelembung bergerak ke belakang penyelam.
+    this.sprintTrail = new THREE.Group(); this.group.add(this.sprintTrail);
+    this.sprintStreaks = []; this.sprintBubbles = [];
+    const flowMat = new THREE.MeshBasicMaterial({color:0x9cefff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+    for(let i=0;i<18;i++){
+      const streak = new THREE.Mesh(new THREE.CylinderGeometry(.008,.035,.85,6,1,true),flowMat.clone());
+      streak.rotation.x=Math.PI/2; streak.position.set(Math.sin(i*12.37)*(.18+(i%3)*.1),Math.cos(i*7.1)*.18,1.35+(i*.43));
+      streak.material.opacity=0; this.sprintTrail.add(streak); this.sprintStreaks.push(streak);
+    }
+    const bubbleMat = new THREE.MeshBasicMaterial({color:0xc5f6ff,transparent:true,opacity:0,depthWrite:false});
+    for(let i=0;i<10;i++){
+      const bubble = new THREE.Mesh(new THREE.SphereGeometry(.045+(i%3)*.018,8,6),bubbleMat.clone());
+      bubble.position.set(Math.sin(i*4.2)*.38,Math.cos(i*2.8)*.28,1.6+i*.58);
+      bubble.material.opacity=0; this.sprintTrail.add(bubble); this.sprintBubbles.push(bubble);
+    }
+    this.setNight(false);
+  }
+
+  setNight(on) {
+    if(this.headLamp) this.headLamp.intensity=on?5.2:0;
+    if(this.lampGlow) this.lampGlow.visible=!!on;
   }
 
   // Pemain lain (multiplayer): ikuti data dari server dengan halus + animasi renang sesuai kecepatan.
@@ -3325,12 +3589,17 @@ class Diver {
     let tz = -cy * cp * f - sy * s;
     const len = Math.hypot(tx, ty, tz);
     if (len > 1) { tx /= len; ty /= len; tz /= len; }
-    // momentum + hambatan air: kecepatan mendekati target secara bertahap
-    const k = len > 0.05 ? 2.2 : 1.4;
+    // Sprint otomatis saat joystick diarahkan kuat ke depan (zona tengah, bukan diagonal).
+    const forwardSprint = inp.y > 0.82 && Math.abs(inp.x) < 0.42 && Math.abs(inp.rise) < 0.25;
+    this.sprinting = forwardSprint;
+    this.sprintBlend = THREE.MathUtils.damp(this.sprintBlend, forwardSprint ? 1 : 0, 4.5, dt);
+    const sprintMultiplier = 1 + 0.82 * this.sprintBlend;
+    // Momentum + hambatan air. Sprint menaikkan kecepatan maksimum nyata, bukan sekadar animasi.
+    const k = len > 0.05 ? (forwardSprint ? 3.5 : 2.2) : 1.4;
     const V = this.vel;
-    V.x = THREE.MathUtils.damp(V.x, tx * SWIM_SPEED, k, dt);
-    V.y = THREE.MathUtils.damp(V.y, ty * SWIM_SPEED, k, dt);
-    V.z = THREE.MathUtils.damp(V.z, tz * SWIM_SPEED, k, dt);
+    V.x = THREE.MathUtils.damp(V.x, tx * SWIM_SPEED * sprintMultiplier, k, dt);
+    V.y = THREE.MathUtils.damp(V.y, ty * SWIM_SPEED * sprintMultiplier, k, dt);
+    V.z = THREE.MathUtils.damp(V.z, tz * SWIM_SPEED * sprintMultiplier, k, dt);
     this.pos.addScaledVector(V, dt);
 
     // batas dunia
@@ -3363,6 +3632,22 @@ class Diver {
 
     // animasi: tendangan kaki mengikuti kecepatan, lengan mengayun pelan
     const speed = V.length();
+    const flow = this.sprintBlend;
+    if(this.sprintTrail){
+      this.sprintTrail.visible = flow > .035;
+      for(let i=0;i<this.sprintStreaks.length;i++){
+        const st=this.sprintStreaks[i], phase=(i*.43+this.t*5.8)%8;
+        st.position.z=1.25+phase; st.position.x=Math.sin(i*12.37+this.t*1.8)*(.16+(i%3)*.1);
+        st.position.y=Math.cos(i*7.1+this.t*1.5)*.16;
+        st.scale.set(1, .65+flow*.9, 1); st.material.opacity=flow*(.12+(.5-phase/16)*.22);
+      }
+      for(let i=0;i<this.sprintBubbles.length;i++){
+        const b=this.sprintBubbles[i], phase=(i*.71+this.t*3.6)%7;
+        b.position.z=1.5+phase; b.position.x=Math.sin(i*4.2+this.t*2.2)*(.25+phase*.035);
+        b.position.y=Math.cos(i*2.8+this.t*1.7)*(.2+phase*.025);
+        b.material.opacity=flow*.34*(1-phase/8);
+      }
+    }
     this.phase += dt * (2.2 + speed * 1.6);
     const amp = 0.12 + Math.min(1, speed / 4) * 0.5;
     this.legs[0].rotation.x = Math.sin(this.phase) * amp;
@@ -3458,7 +3743,7 @@ class Journal {
 
   _chip() {
     const b = document.getElementById('btn-journal');
-    if (b) b.textContent = '📖 Jurnal · Lv ' + this.level;
+    if (b) { b.setAttribute('title', 'Jurnal dan misi · Level ' + this.level); b.setAttribute('aria-label', 'Jurnal dan misi, level ' + this.level); }
   }
 
   _say(m) { this.msgs.push(m); }
@@ -3514,7 +3799,7 @@ class Journal {
     for (const q of this.quests) {
       if (!s.done[q.id] && q.val(s) >= q.target) {
         s.done[q.id] = true;
-        this._say('Quest selesai: ' + q.judul + ' (+' + q.xp + ' XP)');
+        this._say('Misi selesai: ' + q.judul + ' (+' + q.xp + ' XP)');
         this._addXp(q.xp);
       }
     }
@@ -3555,7 +3840,7 @@ class Journal {
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
     if (this.tab === 'quest') {
-      const label = { utama: 'UTAMA', samping: 'SAMPINGAN', harian: 'HARIAN', bersama: 'BERSAMA' };
+      const label = { utama: 'MISI UTAMA', samping: 'SAMPINGAN', harian: 'HARIAN', bersama: 'CO-OP' };
       for (const q of this.quests) {
         const done = !!s.done[q.id];
         const v = Math.min(q.target, q.val(s));
@@ -3572,7 +3857,7 @@ class Journal {
         item.appendChild(meta);
         body.appendChild(item);
       }
-      body.appendChild(el('p', 'muted', 'Quest BERSAMA hanya maju saat kamu dan temanmu berada di satu ruangan dan sama-sama terlihat di dunia.'));
+      body.appendChild(el('p', 'muted', 'MISI BERSAMA hanya berjalan saat kamu dan temanmu berada di satu ruangan dan terlihat di dunia.'));
     } else {
       for (const sp of this.species) {
         const ok = !!s.found[sp.id];
@@ -3933,7 +4218,164 @@ class Multiplayer {
 
 
 // ===== map.js =====
-// map.js — peta: batas dunia, pulau, posisimu (panah), posisi teman, dan habitat spesies (jelas jika sudah ditemukan, tanda "?" jika belum).
+// Atlas bawah laut: tekstur batimetri, kontur kedalaman, wilayah, landmark, habitat, dan posisi pemain.
+function paintDeepBlueAtlas(c, S, game, wide = false) {
+  const W = c.canvas.width, H = c.canvas.height;
+  const R = PLAY_RADIUS, pad = wide ? 34 : 24;
+  const scale = Math.min((W - pad * 2) / (R * 2), (H - pad * 2) / (R * 2));
+  const ox = W / 2, oy = H / 2;
+  const X = x => ox + x * scale, Y = z => oy + z * scale;
+  const found = game.journal ? game.journal.s : { regions: {}, marks: {}, found: {} };
+  const seedNoise = (x, z) => (Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+
+  c.clearRect(0, 0, W, H);
+  const ocean = c.createLinearGradient(0, 0, W, H);
+  ocean.addColorStop(0, '#082b4a'); ocean.addColorStop(.5, '#073b5b'); ocean.addColorStop(1, '#041a34');
+  c.fillStyle = ocean; c.fillRect(0, 0, W, H);
+
+  // Kisi batimetri yang diwarnai berdasarkan ketinggian dasar laut sebenarnya.
+  const N = wide ? 116 : 92, cellW = (R * 2 * scale) / N;
+  c.save(); c.beginPath(); c.rect(ox - R * scale, oy - R * scale, R * 2 * scale, R * 2 * scale); c.clip();
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const wx = -R + (i + .5) * (2 * R / N), wz = -R + (j + .5) * (2 * R / N);
+    const h = terrainHeight(wx, wz), depth = THREE.MathUtils.clamp((h + 42) / 66, 0, 1);
+    const n = seedNoise(i, j) * 3;
+    const r = Math.round(4 + depth * 24 + n), g = Math.round(24 + depth * 112 + n * 2), b = Math.round(48 + depth * 145 + n * 3);
+    c.fillStyle = `rgb(${r},${g},${b})`;
+    c.fillRect(ox - R * scale + i * cellW, oy - R * scale + j * cellW, cellW + 1, cellW + 1);
+  }
+
+  // Tekstur dasar laut: sedimen, jalur pasir, dan kilau plankton.
+  c.save(); c.globalAlpha = wide ? .22 : .16;
+  for (let k = 0; k < (wide ? 760 : 300); k++) {
+    const wx = -R + ((k * 73.17) % (R * 2)), wz = -R + ((k * 131.73 + 47) % (R * 2));
+    const sx = X(wx), sy = Y(wz), h = terrainHeight(wx, wz);
+    c.fillStyle = h > -7 ? '#d7d5a2' : (h < -28 ? '#07172c' : '#77c6c4');
+    const rr = (wide ? 1.1 : .8) + ((k % 4) * .28);
+    c.beginPath(); c.ellipse(sx, sy, rr * 1.8, rr, (k % 7) * .3, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+
+  // Garis kontur kedalaman, membuat relief terbaca seperti peta topografi game eksplorasi.
+  c.lineWidth = wide ? 1.15 : .8;
+  for (const level of [-30, -20, -10, 0, 8, 16, 24]) {
+    c.strokeStyle = level < -10 ? 'rgba(72,174,215,.24)' : 'rgba(167,225,211,.28)';
+    c.beginPath();
+    const step = wide ? 4 : 5;
+    for (let x = -R; x <= R; x += step) {
+      let open = false;
+      for (let z = -R; z <= R; z += step) {
+        const hit = Math.abs(terrainHeight(x, z) - level) < (wide ? 1.8 : 2.4);
+        if (hit) { if (!open) c.moveTo(X(x), Y(z)); else c.lineTo(X(x), Y(z)); open = true; }
+        else open = false;
+      }
+    }
+    c.stroke();
+  }
+  c.restore();
+
+  // Grid koordinat halus dan bingkai area eksplorasi.
+  c.save(); c.strokeStyle = 'rgba(175,225,235,.13)'; c.lineWidth = 1; c.setLineDash([4, 7]);
+  for (let v = -200; v <= 200; v += 50) {
+    c.beginPath(); c.moveTo(X(v), Y(-R)); c.lineTo(X(v), Y(R)); c.stroke();
+    c.beginPath(); c.moveTo(X(-R), Y(v)); c.lineTo(X(R), Y(v)); c.stroke();
+  }
+  c.setLineDash([]); c.strokeStyle = 'rgba(129,221,230,.75)'; c.lineWidth = 2;
+  c.strokeRect(X(-R), Y(-R), R * 2 * scale, R * 2 * scale); c.restore();
+
+  // Pulau dengan garis pantai organik, bukan lingkaran polos.
+  for (const is of ISLANDS) {
+    const cx = X(is.x), cy = Y(is.z), rad = is.R * scale;
+    c.save(); c.beginPath();
+    for (let a = 0; a <= Math.PI * 2 + .01; a += .08) {
+      const wobble = 1 + .10 * Math.sin(a * 3 + is.x) + .055 * Math.cos(a * 5 + is.z);
+      const px = cx + Math.cos(a) * rad * wobble, py = cy + Math.sin(a) * rad * wobble;
+      if (a === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fillStyle = 'rgba(31,176,181,.28)'; c.fill();
+    c.strokeStyle = 'rgba(104,224,207,.8)'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.ellipse(cx, cy, rad * .34, rad * .29, -.25, 0, Math.PI * 2);
+    c.fillStyle = '#b8c99a'; c.fill(); c.strokeStyle = 'rgba(242,225,169,.9)'; c.lineWidth = 1.5; c.stroke();
+    c.restore();
+  }
+
+  // Zona wilayah dan label gaya peta game.
+  for (const rg of REGIONS) {
+    const known = !!(found.regions && found.regions[rg.id]);
+    const x = X(rg.x), y = Y(rg.z), rr = REGION_RADIUS * scale;
+    c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2);
+    c.fillStyle = known ? 'rgba(255,204,116,.055)' : 'rgba(190,220,230,.025)'; c.fill();
+    c.strokeStyle = known ? 'rgba(255,207,126,.7)' : 'rgba(190,220,230,.25)';
+    c.lineWidth = 1.5; c.setLineDash(known ? [] : [5, 6]); c.stroke(); c.setLineDash([]);
+    const label = known ? rg.name : 'WILAYAH BELUM DIJELAJAHI';
+    c.font = `700 ${wide ? 13 : 10}px Arial`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = known ? '#ffe2a7' : 'rgba(220,239,244,.52)';
+    c.shadowColor = '#03182a'; c.shadowBlur = 5; c.fillText(label, x, y - rr - (wide ? 10 : 7)); c.shadowBlur = 0;
+  }
+
+  // Landmark dan titik tujuan.
+  for (const lm of LANDMARKS) {
+    const known = !!(found.marks && found.marks[lm.nama]), x = X(lm.x), y = Y(lm.z);
+    c.beginPath(); c.arc(x, y, wide ? 6 : 4.5, 0, Math.PI * 2);
+    c.fillStyle = known ? '#ffd16e' : '#9fc7d2'; c.fill();
+    c.strokeStyle = '#08253a'; c.lineWidth = 2; c.stroke();
+    if (known && wide) { c.font = '11px Arial'; c.textAlign = 'left'; c.fillStyle = '#fff0c9'; c.fillText(lm.nama, x + 9, y - 8); }
+  }
+
+  // Habitat hewan: tanda tanya sampai spesies ditemukan.
+  for (const sp of FS) {
+    if (!sp.home) continue;
+    const x = X(sp.home.x), y = Y(sp.home.z), known = !!(found.found && found.found[sp.id]);
+    c.beginPath(); c.arc(x, y, wide ? 7 : 5, 0, Math.PI * 2);
+    c.fillStyle = known ? 'rgba(98,225,215,.95)' : 'rgba(225,240,245,.7)'; c.fill();
+    c.strokeStyle = '#06253b'; c.lineWidth = 2; c.stroke();
+    c.font = `bold ${wide ? 10 : 9}px Arial`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#052238';
+    c.fillText(known ? '✦' : '?', x, y + .5);
+  }
+
+  // Simbol terumbu karang pada area dangkal.
+  for (let k = 0; k < 22; k++) {
+    const wx = Math.sin(k * 17.31) * R * .78, wz = Math.cos(k * 11.73) * R * .78;
+    if (terrainHeight(wx, wz) < -5) continue;
+    const x = X(wx), y = Y(wz), rr = wide ? 5 : 3.2;
+    c.save(); c.translate(x, y); c.strokeStyle = 'rgba(255,190,137,.72)'; c.lineWidth = wide ? 1.8 : 1.2;
+    c.beginPath(); c.moveTo(0, rr); c.lineTo(0, -rr); c.moveTo(0, 0); c.lineTo(-rr, -rr * .65);
+    c.moveTo(0, -rr * .35); c.lineTo(rr, -rr * 1.05); c.stroke(); c.restore();
+  }
+
+  // Vignette tipis untuk memberi fokus ke area eksplorasi.
+  const vignette = c.createRadialGradient(ox, oy, R * scale * .42, ox, oy, R * scale * 1.45);
+  vignette.addColorStop(0, 'rgba(0,0,0,0)'); vignette.addColorStop(1, 'rgba(0,8,20,.42)');
+  c.fillStyle = vignette; c.fillRect(0, 0, W, H);
+
+  // Pemain dan teman.
+  const partner = game.mp && game.mp.partner();
+  if (partner) {
+    const p = partner.diver.pos, x = X(p.x), y = Y(p.z);
+    c.beginPath(); c.arc(x, y, wide ? 8 : 6, 0, Math.PI * 2); c.fillStyle = '#ff985d'; c.fill();
+    c.strokeStyle = '#fff4df'; c.lineWidth = 2; c.stroke();
+    if (wide) { c.font = 'bold 11px Arial'; c.fillStyle = '#ffd0ad'; c.textAlign = 'left'; c.fillText('TEMAN', x + 11, y - 9); }
+  }
+  const d = game.diver, px = X(d.pos.x), py = Y(d.pos.z), dx = -Math.sin(d.heading), dy = -Math.cos(d.heading);
+  c.save(); c.translate(px, py); c.rotate(Math.atan2(dy, dx) + Math.PI / 2);
+  c.beginPath(); c.moveTo(0, -13); c.lineTo(9, 10); c.lineTo(0, 6); c.lineTo(-9, 10); c.closePath();
+  c.fillStyle = '#62f1d8'; c.fill(); c.strokeStyle = '#03243a'; c.lineWidth = 2; c.stroke(); c.restore();
+
+  // Kompas dan judul peta.
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.font = `800 ${wide ? 18 : 14}px Arial`;
+  c.fillStyle = '#e8f8f7'; c.shadowColor = '#001322'; c.shadowBlur = 5; c.fillText('DEEP BLUE  /  ATLAS', 14, 12); c.shadowBlur = 0;
+  c.font = `${wide ? 10 : 9}px Arial`; c.fillStyle = 'rgba(216,240,241,.72)';
+  c.fillText('PETA BATIMETRI • UTARA ↑', 15, wide ? 35 : 30);
+  c.textAlign = 'right'; c.font = `bold ${wide ? 14 : 12}px Arial`; c.fillStyle = '#e9f6ed'; c.fillText('N ↑', W - 15, 13);
+  if (wide) {
+    const ly = H - 22; c.textAlign = 'left'; c.font = '11px Arial';
+    c.fillStyle = '#62f1d8'; c.fillText('▲ Kamu', 16, ly);
+    c.fillStyle = '#ff985d'; c.fillText('● Teman', 92, ly);
+    c.fillStyle = '#ffd16e'; c.fillText('● Landmark', 180, ly);
+    c.fillStyle = '#dcecf0'; c.fillText('? Habitat belum ditemukan', 285, ly);
+  }
+}
 
 class MapView {
   constructor(game) {
@@ -3942,119 +4384,14 @@ class MapView {
     this.ctx = this.cv.getContext('2d');
     this.panel = document.getElementById('panel-map');
     this.t = 0;
-    const bm = document.getElementById('btn-map');
-    if (bm) bm.addEventListener('click', () => {
-      this.g.ui.h.onClickSound();
-      this.g.ui.openPanel('panel-map');
-      this.draw();
-    });
+    // Peta besar dibuka dari satu-satunya minimap berbentuk lingkaran.
   }
-
   update(dt) {
     if (!this.panel.classList.contains('is-open')) return;
-    this.t += dt;
-    if (this.t < 0.1) return;
-    this.t = 0;
-    this.draw();
+    this.t += dt; if (this.t < .25) return; this.t = 0; this.draw();
   }
-
-  draw() {
-    const c = this.ctx, S = this.cv.width, R = PLAY_RADIUS, k = (S / 2 - 16) / R;
-    const X = (x) => S / 2 + x * k, Y = (z) => S / 2 + z * k;
-    const found = this.g.journal ? this.g.journal.s.found : {};
-
-    c.clearRect(0, 0, S, S);
-    const bg = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-    bg.addColorStop(0, '#0e5f8c'); bg.addColorStop(1, '#061a33');
-    c.fillStyle = bg; c.fillRect(0, 0, S, S);
-
-    // relief dasar laut (dihitung sekali dari terrainHeight, jadi peta sesuai dunia sebenarnya)
-    if (!this._bg || this._bg.width !== S) {
-      const b = document.createElement('canvas'); b.width = b.height = S;
-      const bc = b.getContext('2d'), N = 90, cs = (R * 2 * k) / N;
-      bc.beginPath(); bc.arc(S / 2, S / 2, R * k, 0, 6.2832); bc.clip();
-      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-        const wx = -R + (i + 0.5) * (2 * R / N), wz = -R + (j + 0.5) * (2 * R / N);
-        const t = THREE.MathUtils.clamp((terrainHeight(wx, wz) + 42) / 66, 0, 1);
-        bc.fillStyle = 'rgb(' + Math.round(8 + t * 78) + ',' + Math.round(40 + t * 150) + ',' + Math.round(80 + t * 100) + ')';
-        bc.fillRect(S / 2 - R * k + i * cs, S / 2 - R * k + j * cs, cs + 0.6, cs + 0.6);
-      }
-      this._bg = b;
-    }
-    c.drawImage(this._bg, 0, 0);
-
-    // cincin jarak (50 m) + batas dunia
-    c.lineWidth = 1; c.strokeStyle = 'rgba(160,230,245,0.12)';
-    for (const r of [50, 100, 150]) { c.beginPath(); c.arc(S / 2, S / 2, r * k, 0, 6.2832); c.stroke(); }
-    c.strokeStyle = 'rgba(160,230,245,0.55)'; c.lineWidth = 2;
-    c.beginPath(); c.arc(S / 2, S / 2, R * k, 0, 6.2832); c.stroke();
-
-    // pulau: lereng (R) dan daratan di permukaan (R * 0.34)
-    for (const is of ISLANDS) {
-      c.fillStyle = 'rgba(31,181,198,0.22)';
-      c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * k, 0, 6.2832); c.fill();
-      c.fillStyle = 'rgba(232,210,160,0.9)';
-      c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * 0.34 * k, 0, 6.2832); c.fill();
-    }
-
-    // wilayah & landmark (belum ditemukan = tanda tanya)
-    const jr = this.g.journal ? this.g.journal.s : { regions: {}, marks: {} };
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = 'bold ' + Math.round(S * 0.036) + 'px Nunito, sans-serif';
-    for (const rg of REGIONS) {
-      const ok = jr.regions && jr.regions[rg.id];
-      c.setLineDash(ok ? [] : [6, 6]); c.strokeStyle = ok ? 'rgba(255,225,150,0.75)' : 'rgba(244,248,251,0.35)'; c.lineWidth = 1.5;
-      c.beginPath(); c.arc(X(rg.x), Y(rg.z), REGION_RADIUS * k, 0, 6.2832); c.stroke(); c.setLineDash([]);
-      c.fillStyle = ok ? '#ffe9b0' : 'rgba(244,248,251,0.6)';
-      c.fillText(ok ? rg.name : 'Wilayah ???', X(rg.x), Y(rg.z) - REGION_RADIUS * k - 9);
-    }
-    for (const lm of LANDMARKS) {
-      const ok = jr.marks && jr.marks[lm.nama];
-      c.fillStyle = ok ? '#ffd166' : 'rgba(244,248,251,0.45)';
-      c.beginPath(); c.moveTo(X(lm.x), Y(lm.z) - 7); c.lineTo(X(lm.x) + 6, Y(lm.z) + 5); c.lineTo(X(lm.x) - 6, Y(lm.z) + 5); c.closePath(); c.fill();
-      if (ok) { c.font = Math.round(S * 0.028) + 'px Nunito, sans-serif'; c.fillStyle = '#fff3d1'; c.fillText(lm.nama, X(lm.x), Y(lm.z) + 15); }
-    }
-
-    // habitat spesies
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = 'bold ' + Math.round(S * 0.032) + 'px Nunito, sans-serif';
-    for (const sp of FS) {
-      const h = sp.home;
-      if (found[sp.id]) {
-        c.fillStyle = 'rgba(143,227,239,0.12)'; c.strokeStyle = 'rgba(143,227,239,0.5)'; c.lineWidth = 1;
-        c.beginPath(); c.arc(X(h.x), Y(h.z), h.r * k, 0, 6.2832); c.fill(); c.stroke();
-        c.fillStyle = '#f4f8fb'; c.fillText(sp.nama, X(h.x), Y(h.z));
-      } else {
-        c.fillStyle = 'rgba(244,248,251,0.55)'; c.fillText('?', X(h.x), Y(h.z));
-      }
-    }
-
-    // teman
-    const pr = this.g.mp && this.g.mp.partner();
-    if (pr) {
-      const p = pr.diver.pos;
-      c.fillStyle = '#ff9a5c'; c.beginPath(); c.arc(X(p.x), Y(p.z), 6, 0, 6.2832); c.fill();
-      c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
-      c.fillStyle = '#ffd9bf'; c.fillText(pr.name, X(p.x), Y(p.z) - 14);
-    }
-
-    // kamu (panah menghadap arah renang)
-    const d = this.g.diver, px = X(d.pos.x), py = Y(d.pos.z);
-    const dx = -Math.sin(d.heading), dy = -Math.cos(d.heading);
-    c.fillStyle = '#6df0e0'; c.strokeStyle = '#04202e'; c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(px + dx * 11, py + dy * 11);
-    c.lineTo(px - dx * 7 - dy * 7, py - dy * 7 + dx * 7);
-    c.lineTo(px - dx * 7 + dy * 7, py - dy * 7 - dx * 7);
-    c.closePath(); c.fill(); c.stroke();
-
-    // arah utara
-    c.fillStyle = 'rgba(244,248,251,0.8)';
-    c.font = 'bold ' + Math.round(S * 0.04) + 'px Nunito, sans-serif';
-    c.fillText('U', S / 2, 12);
-  }
+  draw() { paintDeepBlueAtlas(this.ctx, this.cv.width, this.g, false); }
 }
-
 
 class MiniMap {
   constructor(game) {
@@ -4065,43 +4402,17 @@ class MiniMap {
     this.big = document.getElementById('bigmap');
     this.bcv = document.getElementById('bigmap-cv');
     this.bctx = this.bcv.getContext('2d');
-    this.cv.addEventListener('click', () => { this.g.ui.h.onClickSound(); this.big.classList.add('is-open'); this.drawBig(); });
+    // Ketuk radar untuk membuka panel peta utama (tanpa membuat peta kedua di HUD).
+    this.cv.addEventListener('click', () => {
+      this.g.ui.h.onClickSound();
+      this.g.ui.openPanel('panel-map');
+      this.drawBig();
+    });
     this.big.addEventListener('click', () => { this.g.ui.h.onClickSound(); this.big.classList.remove('is-open'); });
   }
 
-  // Peta bulat layar penuh: hanya gambar, tanpa teks. Utara di atas.
-  drawBig() {
-    const c = this.bctx, S = this.bcv.width, R = PLAY_RADIUS, k = (S / 2 - 6) / R;
-    const X = (x) => S / 2 + x * k, Y = (z) => S / 2 + z * k;
-    if (!this._bgB) {
-      const b = document.createElement('canvas'); b.width = b.height = S;
-      const bc = b.getContext('2d'), N = 120, cs = (2 * R * k) / N;
-      bc.beginPath(); bc.arc(S / 2, S / 2, R * k, 0, 6.2832); bc.clip();
-      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-        const wx = -R + (i + 0.5) * (2 * R / N), wz = -R + (j + 0.5) * (2 * R / N);
-        const t = THREE.MathUtils.clamp((terrainHeight(wx, wz) + 42) / 66, 0, 1);
-        bc.fillStyle = 'rgb(' + Math.round(8 + t * 78) + ',' + Math.round(40 + t * 150) + ',' + Math.round(80 + t * 100) + ')';
-        bc.fillRect(S / 2 - R * k + i * cs, S / 2 - R * k + j * cs, cs + 0.6, cs + 0.6);
-      }
-      this._bgB = b;
-    }
-    c.clearRect(0, 0, S, S);
-    c.drawImage(this._bgB, 0, 0);
-    for (const is of ISLANDS) {
-      c.fillStyle = 'rgba(31,181,198,0.25)'; c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * k, 0, 6.2832); c.fill();
-      c.fillStyle = 'rgba(232,210,160,0.92)'; c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * 0.34 * k, 0, 6.2832); c.fill();
-    }
-    const jr = this.g.journal ? this.g.journal.s : { marks: {} };
-    for (const lm of LANDMARKS) {
-      c.fillStyle = jr.marks && jr.marks[lm.nama] ? '#ffd166' : 'rgba(244,248,251,0.55)';
-      c.beginPath(); c.moveTo(X(lm.x), Y(lm.z) - 9); c.lineTo(X(lm.x) + 8, Y(lm.z) + 7); c.lineTo(X(lm.x) - 8, Y(lm.z) + 7); c.closePath(); c.fill();
-    }
-    const pr = this.g.mp && this.g.mp.partner();
-    if (pr) { const q = pr.diver.pos; c.fillStyle = '#ff9a5c'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(X(q.x), Y(q.z), 8, 0, 6.2832); c.fill(); c.stroke(); }
-    const d = this.g.diver, px = X(d.pos.x), py = Y(d.pos.z), dx = -Math.sin(d.heading), dy = -Math.cos(d.heading);
-    c.fillStyle = '#6df0e0'; c.strokeStyle = '#04202e'; c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(px + dx * 14, py + dy * 14); c.lineTo(px - dx * 9 - dy * 9, py - dy * 9 + dx * 9); c.lineTo(px - dx * 9 + dy * 9, py - dy * 9 - dx * 9); c.closePath(); c.fill(); c.stroke();
-  }
+  // Atlas besar: peta topografi lengkap dengan label, landmark, dan legenda.
+  drawBig() { paintDeepBlueAtlas(this.bctx, this.bcv.width, this.g, true); }
 
   update(dt) {
     if (this.big.classList.contains('is-open')) { this.bt = (this.bt || 0) + dt; if (this.bt > 0.1) { this.bt = 0; this.drawBig(); } }
@@ -4222,7 +4533,10 @@ class Game {
     this.mp = new Multiplayer(this);
     this.map = new MapView(this);
     this.mini = new MiniMap(this);
-    this.timeEl.addEventListener('click', () => { this.audio.click(); if (this.mp.following) { this.ui.toast('Waktu mengikuti pemain 1 selama bermain berdua.'); return; } this.atmo.cycle(); this.timeEl.textContent = this.atmo.label(); });
+    const timePicker=document.getElementById('time-picker');
+    this.timeEl.addEventListener('click', () => { this.audio.click(); if (this.mp.following) { this.ui.toast('Waktu mengikuti pemain 1 selama bermain berdua.'); return; } timePicker.classList.toggle('is-open'); });
+    timePicker.querySelectorAll('[data-time]').forEach(b=>b.addEventListener('click',()=>{this.audio.click();if(this.mp.following)return;this.atmo.choosePreset(b.dataset.time);timePicker.classList.remove('is-open');}));
+    document.addEventListener('pointerdown',e=>{if(!timePicker.contains(e.target)&&e.target!==this.timeEl)timePicker.classList.remove('is-open');});
     this.settings.onChange((k, v) => this._onSetting(k, v));
 
     // Cegah scroll/zoom halaman saat menyentuh area game
@@ -4345,7 +4659,7 @@ class Game {
       this._depthT += dt;
       if (this._depthT > 0.25) {
         this._depthT = 0;
-        this.timeEl.textContent = this.atmo.label();
+        this.timeEl.setAttribute('title', this.atmo.label());
         const rgn = regionAt(this.diver.pos.x, this.diver.pos.z);
         this.depthEl.textContent = 'Kedalaman ' + Math.max(0, Math.round(SURFACE_Y - this.diver.pos.y)) + ' m' + (rgn ? ' · ' + rgn.name : '');
       }
@@ -4359,6 +4673,8 @@ class Game {
     this.mini.update(dt);
     this.rig.update(dt);
     this.atmo.update(dt, this.gs.camera.position);
+    this.diver.setNight(this.atmo.nightFactor > 0.55);
+    for (const rm of this.mp.remotes.values()) rm.diver.setNight(this.atmo.nightFactor > 0.55);
     this.fauna.update(dt, this.state === 'preview' ? this.diver.pos : this.gs.camera.position, this.gs.camera.position);
     this.ocean.update(dt, this.gs.camera.position);
     this.audio.update(dt);
@@ -4407,3 +4723,4 @@ window.deepBlue = game;
 </script>
 </body>
 </html>
+test
