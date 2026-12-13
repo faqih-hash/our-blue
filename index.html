@@ -386,6 +386,10 @@ html, body {
 .depthchip { position: absolute; top: calc(var(--sat) + 16px); right: calc(var(--sar) + 20px); pointer-events: none; }
 #preview-hud .hint { bottom: auto; top: calc(var(--sat) + 16px); width: min(420px, calc(100% - 300px)); animation: hintfade 1.2s ease 10s forwards; }
 @keyframes hintfade { to { opacity: 0; } }
+.minimap { position: absolute; top: calc(var(--sat) + 112px); left: calc(var(--sal) + 20px); width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--line); box-shadow: 0 2px 12px rgba(0,0,0,0.4); pointer-events: auto; background: rgba(6,26,51,0.6); }
+.bigmap { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; background: rgba(2, 10, 22, 0.74); }
+.bigmap.is-open { display: flex; }
+#bigmap-cv { width: min(82vh, 82vw, 640px); height: min(82vh, 82vw, 640px); border-radius: 50%; box-shadow: 0 0 0 3px rgba(160, 230, 245, 0.55), 0 8px 40px rgba(0, 0, 0, 0.6); }
 .timechip { position: absolute; top: calc(var(--sat) + 64px); right: calc(var(--sar) + 20px); }
 
 /* ---- Peta ---- */
@@ -482,9 +486,9 @@ html, body {
     <button id="btn-back" class="chip">‹ Menu</button>
     <p class="hint">Joystick kiri untuk berenang. Geser layar untuk melihat sekeliling. Tombol ▲ ▼ untuk naik dan turun.</p>
     <div id="depth" class="chip depthchip">Kedalaman 0 m</div>
+    <canvas id="minimap" class="minimap" width="168" height="168" aria-label="Minimap"></canvas>
     <button id="btn-time" class="chip timechip">🕒 Siang</button>
     <button id="btn-journal" class="chip journalchip">📖 Jurnal</button>
-    <button id="btn-map" class="chip mapchip">🗺 Peta</button>
     <button id="net-chip" class="chip netchip" style="display:none"></button>
     <div id="joy"><div id="joy-knob"></div></div>
     <div class="vbtns">
@@ -601,7 +605,8 @@ html, body {
     </div>
   </div>
 
-  <script type="module">
+  <div id="bigmap" class="bigmap"><canvas id="bigmap-cv" width="640" height="640"></canvas></div>
+<script type="module">
 // Muat Three.js: coba beberapa CDN berurutan.
 const THREE_URLS = [
   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
@@ -623,7 +628,8 @@ if (!THREE) {
 // world.js — data dunia & fungsi medan (terrain) yang dipakai bersama.
 // Phase 1: hanya Blue Lagoon yang dibangun. Data 7 wilayah disiapkan untuk Phase 4.
 
-const WORLD_RADIUS = 220;   // batas dunia (di luar ini dasar laut naik seperti dinding)
+const WORLD_RADIUS = 270;
+const PLAY_RADIUS = 240;    // batas renang pemain   // batas dunia (di luar ini dasar laut naik seperti dinding)
 const SURFACE_Y = 45;       // tinggi permukaan laut
 
 // Pseudo-random deterministik: dunia selalu sama di semua perangkat (penting untuk multiplayer).
@@ -648,7 +654,17 @@ function terrainHeight(x, z) {
     Math.sin((x + z) * 0.11) * 0.8 +
     Math.sin(x * 0.013 + z * 0.017) * 5.5;
   const wall = THREE.MathUtils.smoothstep(d, WORLD_RADIUS - 20, WORLD_RADIUS + 60) * 70;
-  return h * flat + wall;
+  // Geografi wilayah: dataran terumbu, lembah, pegunungan & jurang, teras kota kuno, palung dalam.
+  const G = (x0, z0, r) => Math.exp(-(((x - x0) * (x - x0) + (z - z0) * (z - z0)) / (r * r)));
+  let rel = 14 * G(120, -40, 48)                                        // Coral Kingdom: dataran terumbu dangkal
+    - 18 * G(-20, -150, 60)                                             // Whale Valley: lembah luas
+    + 24 * G(-130, -60, 26) + 15 * G(-170, -100, 20) - 14 * G(-95, -40, 14) // Crystal Abyss: gunung & jurang
+    - 4 * G(60, 130, 40)                                                // Silent Forest: cekungan lembut
+    - 45 * G(170, 150, 42);                                             // Eternal Deep: palung
+  const tw = G(-110, 110, 42) * 4, ti = Math.floor(tw);                 // Lost Atlantis: dataran bertingkat (teras)
+  rel += 9 * ((ti + THREE.MathUtils.smoothstep(tw - ti, 0.7, 1)) / 4);
+  const cw = 1 - THREE.MathUtils.smoothstep(Math.hypot(x + 175, z + 55), 18, 34); // dasar rata di depan Gua Kristal
+  return THREE.MathUtils.lerp(h * flat + wall + rel, 6, cw);
 }
 
 // Titik acak di cincin [minR, maxR] dengan sebaran merata.
@@ -662,12 +678,26 @@ function randomRingPoint(rng, minR, maxR) {
 const REGIONS = [
   { id: 'blue-lagoon',   name: 'Blue Lagoon',   x:    0, z:    0, built: true  },
   { id: 'coral-kingdom', name: 'Coral Kingdom', x:  120, z:  -40, built: true },
-  { id: 'whale-valley',  name: 'Whale Valley',  x:  -20, z: -150, built: false },
+  { id: 'whale-valley',  name: 'Whale Valley',  x:  -20, z: -150, built: true  },
   { id: 'crystal-abyss', name: 'Crystal Abyss', x: -130, z:  -60, built: true },
   { id: 'lost-atlantis', name: 'Lost Atlantis', x: -110, z:  110, built: true },
   { id: 'silent-forest', name: 'Silent Forest', x:   60, z:  130, built: true },
-  { id: 'eternal-deep',  name: 'Eternal Deep',  x:  170, z:  150, built: false },
+  { id: 'eternal-deep',  name: 'Eternal Deep',  x:  170, z:  150, built: true  },
 ];
+const REGION_RADIUS = 55;
+// Landmark yang bisa ditemukan di tiap wilayah (posisi sama dengan objek di dunia).
+const LANDMARKS = [
+  { region: 'coral-kingdom', x: 120, z: -40, nama: 'Terumbu Raksasa' },
+  { region: 'crystal-abyss', x: -130, z: -60, nama: 'Gerbang Kristal' },
+  { region: 'crystal-abyss', x: -175, z: -55, nama: 'Gua Kristal' },
+  { region: 'lost-atlantis', x: -110, z: 110, nama: 'Bangkai Kapal' },
+  { region: 'silent-forest', x: 60, z: 130, nama: 'Hutan Kelp' },
+];
+function regionAt(x, z) {
+  let best = null, bd = REGION_RADIUS;
+  for (const r of REGIONS) { const d = Math.hypot(x - r.x, z - r.z); if (d < bd) { bd = d; best = r; } }
+  return best;
+}
 
 // Penggabung geometri sederhana (pengganti BufferGeometryUtils agar tidak butuh file CDN tambahan).
 function mergeGeometries(list) {
@@ -912,7 +942,7 @@ class Ocean {
   // ---------- Dasar laut ----------
   _buildTerrain() {
     const size = (WORLD_RADIUS + 80) * 2;
-    const seg = 140;
+    const seg = 190;
     const g = new THREE.PlaneGeometry(size, size, seg, seg);
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position;
@@ -952,7 +982,7 @@ class Ocean {
     const e = new THREE.Euler();
     const col = new THREE.Color();
     const clusters = [];
-    for (let i = 0; i < 40; i++) clusters.push(randomRingPoint(rng, 8, 185));
+    for (let i = 0; i < 40; i++) clusters.push(randomRingPoint(rng, 8, 230));
     for (let i = 0; i < q.seaweed; i++) {
       const cl = clusters[Math.floor(rng() * clusters.length)];
       const a = rng() * Math.PI * 2;
@@ -1067,7 +1097,7 @@ class Ocean {
     const qt = new THREE.Quaternion();
     const col = new THREE.Color();
     for (let i = 0; i < q.rocks; i++) {
-      const pt = randomRingPoint(rng, 24, 190);
+      const pt = randomRingPoint(rng, 24, 235);
       const s = 1.5 + rng() * 6.5;
       qt.setFromEuler(new THREE.Euler(rng() * 3, rng() * 3, rng() * 3));
       m.compose(new THREE.Vector3(pt.x, terrainHeight(pt.x, pt.z) - s * 0.3, pt.z), qt, new THREE.Vector3(s, s * (0.6 + rng() * 0.6), s));
@@ -1180,6 +1210,47 @@ class Ocean {
         mesh.setMatrixAt(i, m); col.setHSL(0.27 + rng() * 0.1, 0.45, 0.2 + rng() * 0.12); mesh.setColorAt(i, col);
       }
       mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; G.add(mesh);
+    }
+
+    // 5) Gua Kristal yang bisa dimasuki: kubah batu berongga, mulut gua menghadap timur, lubang cahaya di atap
+    {
+      const cx = -175, cz = -55, y0 = terrainHeight(cx, cz), RD = 14, rr = 3.5;
+      const rocks = [];
+      const rings = [[0, 18], [0.49, 16], [0.91, 11], [1.29, 5]];
+      for (const [lat, nn] of rings) {
+        for (let i = 0; i < nn; i++) {
+          const az = (i + (lat ? 0.5 : 0)) / nn * Math.PI * 2, dz = Math.atan2(Math.sin(az), Math.cos(az));
+          if (lat < 0.6 && Math.abs(dz) < 0.45) continue;           // mulut gua
+          rocks.push([cx + Math.cos(az) * RD * Math.cos(lat), y0 + RD * Math.sin(lat), cz + Math.sin(az) * RD * Math.cos(lat)]);
+        }
+      }
+      const rg = jit(new THREE.IcosahedronGeometry(1, 1), 0.2);
+      const im = new THREE.InstancedMesh(rg, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), rocks.length);
+      const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), cc = new THREE.Color();
+      rocks.forEach((r, i) => {
+        const sc = rr * (1.2 + rng() * 0.25);
+        qq.setFromEuler(new THREE.Euler(rng() * 3, rng() * 3, rng() * 3));
+        mm.compose(new THREE.Vector3(r[0], r[1], r[2]), qq, new THREE.Vector3(sc, sc * (0.85 + rng() * 0.3), sc));
+        im.setMatrixAt(i, mm); cc.setHSL(0.56 + rng() * 0.05, 0.16, 0.2 + rng() * 0.1); im.setColorAt(i, cc);
+        col(r[0], r[1], r[2], rr);
+      });
+      im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; G.add(im);
+      // kristal & stalagmit di dalam
+      const cry = mat(0x39d0ff, { emissive: 0x1d95cc, flatShading: true }), sta = mat(0x3b4a55);
+      for (let i = 0; i < 12; i++) {
+        const a = rng() * Math.PI * 2, r = 2 + rng() * 6.5, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, h = 1.2 + rng() * 2.6;
+        const m1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), cry); m1.scale.set(1, h, 1);
+        put(m1, x, y0 + h * 0.55, z, (rng() - 0.5) * 0.4, rng() * 3, (rng() - 0.5) * 0.4);
+        col(x, y0 + h * 0.5, z, 0.7);
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = rng() * Math.PI * 2, r = 5 + rng() * 3, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, h = 2 + rng() * 2.5;
+        put(new THREE.Mesh(new THREE.ConeGeometry(0.7, h, 6), sta), x, y0 + h / 2, z);
+        col(x, y0 + h * 0.4, z, 0.8);
+      }
+      // berkas cahaya dari lubang atap
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.2, RD * 1.4, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xbff3ff, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+      put(shaft, cx, y0 + RD * 0.75, cz);
     }
   }
 
@@ -1649,9 +1720,9 @@ class CameraRig {
 
       // Batas dunia & dasar laut: dorong lembut, tidak menembus
       const r = Math.hypot(this.previewPos.x, this.previewPos.z);
-      if (r > 190) {
-        this.previewPos.x *= 190 / r;
-        this.previewPos.z *= 190 / r;
+      if (r > PLAY_RADIUS) {
+        this.previewPos.x *= PLAY_RADIUS / r;
+        this.previewPos.z *= PLAY_RADIUS / r;
       }
       const floor = terrainHeight(this.previewPos.x, this.previewPos.z) + 2.5;
       this.previewPos.y = THREE.MathUtils.clamp(this.previewPos.y, floor, 38);
@@ -3070,15 +3141,26 @@ class Diver {
     let d = tg.h - this.heading;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     this.heading += d * k;
-    this.pitch += (tg.p - this.pitch) * k;
     const speed = tg.s || 0;
+    // di permukaan & diam: berdiri tegak mengapung (diturunkan dari posisi, jadi tidak perlu data baru dari server)
+    const surf = this.pos.y >= SURFACE_Y - 0.4 ? 1 : 0;
+    this._sb = THREE.MathUtils.damp(this._sb || 0, surf, 4, dt);
+    this._up = THREE.MathUtils.damp(this._up || 0, this._sb * (1 - THREE.MathUtils.clamp(speed / 2.2, 0, 1)), 3, dt);
+    this.pitch += (THREE.MathUtils.lerp(tg.p, 1.5, this._up) - this.pitch) * k;
     this.phase += dt * (2.2 + speed * 1.6);
     const amp = 0.12 + Math.min(1, speed / 4) * 0.5;
     this.legs[0].rotation.x = Math.sin(this.phase) * amp;
     this.legs[1].rotation.x = Math.sin(this.phase + Math.PI) * amp;
     this.arms[0].rotation.x = -0.15 + Math.sin(this.phase * 0.5) * 0.15;
     this.arms[1].rotation.x = -0.15 + Math.sin(this.phase * 0.5 + 1) * 0.15;
-    this.group.position.copy(this.pos);
+    const up = this._up;
+    this.legs[0].rotation.x += Math.sin(this.t * 2.4) * 0.45 * up;
+    this.legs[1].rotation.x += Math.sin(this.t * 2.4 + Math.PI) * 0.45 * up;
+    this.arms[0].rotation.z = Math.sin(this.t * 1.7) * 0.5 * up;
+    this.arms[1].rotation.z = -Math.sin(this.t * 1.7 + 0.6) * 0.5 * up;
+    this.model.rotation.x = Math.sin(this.t * 1.1) * 0.06 * up;
+    const bob = this._sb * (waveH(this.pos.x, this.pos.z) * 0.9 - 0.05);
+    this.group.position.set(this.pos.x, this.pos.y + bob - 0.6 * up, this.pos.z);
     this.group.rotation.set(this.pitch, this.heading, 0, 'YXZ');
   }
 
@@ -3112,7 +3194,7 @@ class Diver {
 
     // batas dunia
     const r = Math.hypot(this.pos.x, this.pos.z);
-    if (r > 190) { this.pos.x *= 190 / r; this.pos.z *= 190 / r; }
+    if (r > PLAY_RADIUS) { this.pos.x *= PLAY_RADIUS / r; this.pos.z *= PLAY_RADIUS / r; }
     pushOutOfColliders(this.pos, 0.9, V);
     // dasar laut: tidak menembus, meluncur di atasnya
     const floor = terrainHeight(this.pos.x, this.pos.z) + 1.1;
@@ -3200,6 +3282,8 @@ class Journal {
     } catch (e) { /* data rusak / mode privat: mulai baru */ }
     if (!s.found || typeof s.found !== 'object') s.found = {};
     if (!s.done || typeof s.done !== 'object') s.done = {};
+    if (!s.regions || typeof s.regions !== 'object') s.regions = {};
+    if (!s.marks || typeof s.marks !== 'object') s.marks = {};
     return s;
   }
 
@@ -3259,6 +3343,11 @@ class Journal {
     }
     const depth = Math.max(0, SURFACE_Y - P.y);
     if (depth > s.maxDepth) { s.maxDepth = depth; this.dirty = true; }
+    const rg = regionAt(P.x, P.z);
+    if (rg && !s.regions[rg.id]) { s.regions[rg.id] = 1; this.dirty = true; this._addXp(25); this._say('Wilayah baru ditemukan: ' + rg.name + ' (+25 XP)'); }
+    for (const lm of LANDMARKS) {
+      if (!s.marks[lm.nama] && Math.hypot(P.x - lm.x, P.z - lm.z) < 22) { s.marks[lm.nama] = 1; this.dirty = true; this._addXp(30); this._say('Lokasi tersembunyi ditemukan: ' + lm.nama + ' (+30 XP)'); }
+    }
     if (atSurface && !s.surfaced) { s.surfaced = true; this.dirty = true; }
 
     let nearDolphin = false;
@@ -3712,7 +3801,8 @@ class MapView {
     this.ctx = this.cv.getContext('2d');
     this.panel = document.getElementById('panel-map');
     this.t = 0;
-    document.getElementById('btn-map').addEventListener('click', () => {
+    const bm = document.getElementById('btn-map');
+    if (bm) bm.addEventListener('click', () => {
       this.g.ui.h.onClickSound();
       this.g.ui.openPanel('panel-map');
       this.draw();
@@ -3728,7 +3818,7 @@ class MapView {
   }
 
   draw() {
-    const c = this.ctx, S = this.cv.width, R = 190, k = (S / 2 - 16) / R;
+    const c = this.ctx, S = this.cv.width, R = PLAY_RADIUS, k = (S / 2 - 16) / R;
     const X = (x) => S / 2 + x * k, Y = (z) => S / 2 + z * k;
     const found = this.g.journal ? this.g.journal.s.found : {};
 
@@ -3736,6 +3826,21 @@ class MapView {
     const bg = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
     bg.addColorStop(0, '#0e5f8c'); bg.addColorStop(1, '#061a33');
     c.fillStyle = bg; c.fillRect(0, 0, S, S);
+
+    // relief dasar laut (dihitung sekali dari terrainHeight, jadi peta sesuai dunia sebenarnya)
+    if (!this._bg || this._bg.width !== S) {
+      const b = document.createElement('canvas'); b.width = b.height = S;
+      const bc = b.getContext('2d'), N = 90, cs = (R * 2 * k) / N;
+      bc.beginPath(); bc.arc(S / 2, S / 2, R * k, 0, 6.2832); bc.clip();
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const wx = -R + (i + 0.5) * (2 * R / N), wz = -R + (j + 0.5) * (2 * R / N);
+        const t = THREE.MathUtils.clamp((terrainHeight(wx, wz) + 42) / 66, 0, 1);
+        bc.fillStyle = 'rgb(' + Math.round(8 + t * 78) + ',' + Math.round(40 + t * 150) + ',' + Math.round(80 + t * 100) + ')';
+        bc.fillRect(S / 2 - R * k + i * cs, S / 2 - R * k + j * cs, cs + 0.6, cs + 0.6);
+      }
+      this._bg = b;
+    }
+    c.drawImage(this._bg, 0, 0);
 
     // cincin jarak (50 m) + batas dunia
     c.lineWidth = 1; c.strokeStyle = 'rgba(160,230,245,0.12)';
@@ -3749,6 +3854,24 @@ class MapView {
       c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * k, 0, 6.2832); c.fill();
       c.fillStyle = 'rgba(232,210,160,0.9)';
       c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * 0.34 * k, 0, 6.2832); c.fill();
+    }
+
+    // wilayah & landmark (belum ditemukan = tanda tanya)
+    const jr = this.g.journal ? this.g.journal.s : { regions: {}, marks: {} };
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = 'bold ' + Math.round(S * 0.036) + 'px Nunito, sans-serif';
+    for (const rg of REGIONS) {
+      const ok = jr.regions && jr.regions[rg.id];
+      c.setLineDash(ok ? [] : [6, 6]); c.strokeStyle = ok ? 'rgba(255,225,150,0.75)' : 'rgba(244,248,251,0.35)'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(X(rg.x), Y(rg.z), REGION_RADIUS * k, 0, 6.2832); c.stroke(); c.setLineDash([]);
+      c.fillStyle = ok ? '#ffe9b0' : 'rgba(244,248,251,0.6)';
+      c.fillText(ok ? rg.name : 'Wilayah ???', X(rg.x), Y(rg.z) - REGION_RADIUS * k - 9);
+    }
+    for (const lm of LANDMARKS) {
+      const ok = jr.marks && jr.marks[lm.nama];
+      c.fillStyle = ok ? '#ffd166' : 'rgba(244,248,251,0.45)';
+      c.beginPath(); c.moveTo(X(lm.x), Y(lm.z) - 7); c.lineTo(X(lm.x) + 6, Y(lm.z) + 5); c.lineTo(X(lm.x) - 6, Y(lm.z) + 5); c.closePath(); c.fill();
+      if (ok) { c.font = Math.round(S * 0.028) + 'px Nunito, sans-serif'; c.fillStyle = '#fff3d1'; c.fillText(lm.nama, X(lm.x), Y(lm.z) + 15); }
     }
 
     // habitat spesies
@@ -3791,6 +3914,102 @@ class MapView {
   }
 }
 
+
+class MiniMap {
+  constructor(game) {
+    this.g = game;
+    this.cv = document.getElementById('minimap');
+    this.ctx = this.cv.getContext('2d');
+    this.t = 0;
+    this.big = document.getElementById('bigmap');
+    this.bcv = document.getElementById('bigmap-cv');
+    this.bctx = this.bcv.getContext('2d');
+    this.cv.addEventListener('click', () => { this.g.ui.h.onClickSound(); this.big.classList.add('is-open'); this.drawBig(); });
+    this.big.addEventListener('click', () => { this.g.ui.h.onClickSound(); this.big.classList.remove('is-open'); });
+  }
+
+  // Peta bulat layar penuh: hanya gambar, tanpa teks. Utara di atas.
+  drawBig() {
+    const c = this.bctx, S = this.bcv.width, R = PLAY_RADIUS, k = (S / 2 - 6) / R;
+    const X = (x) => S / 2 + x * k, Y = (z) => S / 2 + z * k;
+    if (!this._bgB) {
+      const b = document.createElement('canvas'); b.width = b.height = S;
+      const bc = b.getContext('2d'), N = 120, cs = (2 * R * k) / N;
+      bc.beginPath(); bc.arc(S / 2, S / 2, R * k, 0, 6.2832); bc.clip();
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const wx = -R + (i + 0.5) * (2 * R / N), wz = -R + (j + 0.5) * (2 * R / N);
+        const t = THREE.MathUtils.clamp((terrainHeight(wx, wz) + 42) / 66, 0, 1);
+        bc.fillStyle = 'rgb(' + Math.round(8 + t * 78) + ',' + Math.round(40 + t * 150) + ',' + Math.round(80 + t * 100) + ')';
+        bc.fillRect(S / 2 - R * k + i * cs, S / 2 - R * k + j * cs, cs + 0.6, cs + 0.6);
+      }
+      this._bgB = b;
+    }
+    c.clearRect(0, 0, S, S);
+    c.drawImage(this._bgB, 0, 0);
+    for (const is of ISLANDS) {
+      c.fillStyle = 'rgba(31,181,198,0.25)'; c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * k, 0, 6.2832); c.fill();
+      c.fillStyle = 'rgba(232,210,160,0.92)'; c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * 0.34 * k, 0, 6.2832); c.fill();
+    }
+    const jr = this.g.journal ? this.g.journal.s : { marks: {} };
+    for (const lm of LANDMARKS) {
+      c.fillStyle = jr.marks && jr.marks[lm.nama] ? '#ffd166' : 'rgba(244,248,251,0.55)';
+      c.beginPath(); c.moveTo(X(lm.x), Y(lm.z) - 9); c.lineTo(X(lm.x) + 8, Y(lm.z) + 7); c.lineTo(X(lm.x) - 8, Y(lm.z) + 7); c.closePath(); c.fill();
+    }
+    const pr = this.g.mp && this.g.mp.partner();
+    if (pr) { const q = pr.diver.pos; c.fillStyle = '#ff9a5c'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(X(q.x), Y(q.z), 8, 0, 6.2832); c.fill(); c.stroke(); }
+    const d = this.g.diver, px = X(d.pos.x), py = Y(d.pos.z), dx = -Math.sin(d.heading), dy = -Math.cos(d.heading);
+    c.fillStyle = '#6df0e0'; c.strokeStyle = '#04202e'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(px + dx * 14, py + dy * 14); c.lineTo(px - dx * 9 - dy * 9, py - dy * 9 + dx * 9); c.lineTo(px - dx * 9 + dy * 9, py - dy * 9 - dx * 9); c.closePath(); c.fill(); c.stroke();
+  }
+
+  update(dt) {
+    if (this.big.classList.contains('is-open')) { this.bt = (this.bt || 0) + dt; if (this.bt > 0.1) { this.bt = 0; this.drawBig(); } }
+    if (this.g.state !== 'preview') return;
+    this.t += dt;
+    if (this.t < 0.12) return;
+    this.t = 0;
+    this.draw();
+  }
+
+  // Minimap berputar: arah hadap selalu di atas. Rentang 80 m di sekitar pemain, warna dari kedalaman dasar laut sebenarnya.
+  draw() {
+    const c = this.ctx, S = this.cv.width, R = 80, N = 24, cs = S / N;
+    const d = this.g.diver, P = d.pos, fx = -Math.sin(d.heading), fy = -Math.cos(d.heading);
+    const toC = (x, z) => {
+      const dx = x - P.x, dz = z - P.z;
+      return [S / 2 + ((dx * -fy + dz * fx) / R) * (S / 2), S / 2 - ((dx * fx + dz * fy) / R) * (S / 2)];
+    };
+    c.clearRect(0, 0, S, S);
+    c.save();
+    c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 2, 0, 6.2832); c.clip();
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const u = ((i + 0.5) / N) * 2 - 1, v = ((j + 0.5) / N) * 2 - 1;
+      const wx = P.x + -fy * u * R + fx * -v * R, wz = P.z + fx * u * R + fy * -v * R;
+      const t = THREE.MathUtils.clamp((terrainHeight(wx, wz) + 42) / 66, 0, 1);
+      c.fillStyle = 'rgb(' + Math.round(8 + t * 78) + ',' + Math.round(40 + t * 150) + ',' + Math.round(80 + t * 100) + ')';
+      c.fillRect(i * cs, j * cs, cs + 0.6, cs + 0.6);
+    }
+    for (const is of ISLANDS) {
+      const [ix, iy] = toC(is.x, is.z), k = S / 2 / R;
+      c.fillStyle = 'rgba(31,181,198,0.25)'; c.beginPath(); c.arc(ix, iy, is.R * k, 0, 6.2832); c.fill();
+      c.fillStyle = 'rgba(232,210,160,0.9)'; c.beginPath(); c.arc(ix, iy, is.R * 0.34 * k, 0, 6.2832); c.fill();
+    }
+    const jr = this.g.journal ? this.g.journal.s : { marks: {} };
+    for (const lm of LANDMARKS) {
+      const [lx, ly] = toC(lm.x, lm.z);
+      c.fillStyle = jr.marks && jr.marks[lm.nama] ? '#ffd166' : 'rgba(244,248,251,0.55)';
+      c.beginPath(); c.moveTo(lx, ly - 7); c.lineTo(lx + 6, ly + 5); c.lineTo(lx - 6, ly + 5); c.closePath(); c.fill();
+    }
+    const pr = this.g.mp && this.g.mp.partner();
+    if (pr) { const [qx, qy] = toC(pr.diver.pos.x, pr.diver.pos.z); c.fillStyle = '#ff9a5c'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(qx, qy, 6, 0, 6.2832); c.fill(); c.stroke(); }
+    c.restore();
+    c.fillStyle = '#6df0e0'; c.strokeStyle = '#04202e'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(S / 2, S / 2 - 12); c.lineTo(S / 2 + 8, S / 2 + 9); c.lineTo(S / 2 - 8, S / 2 + 9); c.closePath(); c.fill(); c.stroke();
+    // arah utara
+    c.fillStyle = '#fff'; c.font = 'bold 20px Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('U', S / 2 + -fx * (S / 2 - 16), S / 2 + fy * (S / 2 - 16));
+  }
+}
 
 // ===== game.js =====
 // game.js — orkestrator: menghubungkan scene, ocean, kamera, audio, UI, dan loop utama.
@@ -3849,6 +4068,7 @@ class Game {
     this.journal = new Journal(this.ui, this.fauna.species);
     this.mp = new Multiplayer(this);
     this.map = new MapView(this);
+    this.mini = new MiniMap(this);
     this.timeEl.addEventListener('click', () => { this.audio.click(); if (this.mp.following) { this.ui.toast('Waktu mengikuti pemain 1 selama bermain berdua.'); return; } this.atmo.cycle(); this.timeEl.textContent = this.atmo.label(); });
     this.settings.onChange((k, v) => this._onSetting(k, v));
 
@@ -3956,7 +4176,8 @@ class Game {
       if (this._depthT > 0.25) {
         this._depthT = 0;
         this.timeEl.textContent = this.atmo.label();
-        this.depthEl.textContent = 'Kedalaman ' + Math.max(0, Math.round(SURFACE_Y - this.diver.pos.y)) + ' m';
+        const rgn = regionAt(this.diver.pos.x, this.diver.pos.z);
+        this.depthEl.textContent = 'Kedalaman ' + Math.max(0, Math.round(SURFACE_Y - this.diver.pos.y)) + ' m' + (rgn ? ' · ' + rgn.name : '');
       }
       if (this.diver.atSurface && !this._toldSurface) {
         this._toldSurface = true;
@@ -3965,6 +4186,7 @@ class Game {
     }
     this.mp.update(dt);
     this.map.update(dt);
+    this.mini.update(dt);
     this.rig.update(dt);
     this.atmo.update(dt, this.gs.camera.position);
     this.fauna.update(dt, this.state === 'preview' ? this.diver.pos : this.gs.camera.position, this.gs.camera.position);
