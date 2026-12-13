@@ -388,6 +388,11 @@ html, body {
 @keyframes hintfade { to { opacity: 0; } }
 .timechip { position: absolute; top: calc(var(--sat) + 64px); right: calc(var(--sar) + 20px); }
 
+/* ---- Peta ---- */
+.mapchip { position: absolute; top: calc(var(--sat) + 112px); left: calc(var(--sal) + 20px); }
+.mapcard { width: min(400px, 100%); }
+#map-cv { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 10px; border-radius: 16px; border: 1px solid var(--line); }
+
 /* ---- Multiplayer ---- */
 .netchip { position: absolute; top: calc(var(--sat) + 64px); left: calc(var(--sal) + 20px); font-size: 12px; letter-spacing: 0.04em; }
 .netchip::before { content: '● '; color: #6df0a8; }
@@ -483,7 +488,7 @@ html, body {
       <button class="btn" data-action="settings" style="--i:4">Pengaturan</button>
       <button class="btn" data-action="credits" style="--i:5">Kredit</button>
     </nav>
-    <p class="version">v0.7 · Dunia Bersama</p>
+    <p class="version">v0.8 · Peta &amp; Quest Bersama</p>
   </main>
 
   <!-- HUD PRATINJAU DUNIA -->
@@ -493,6 +498,7 @@ html, body {
     <div id="depth" class="chip depthchip">Kedalaman 0 m</div>
     <button id="btn-time" class="chip timechip">🕒 Siang</button>
     <button id="btn-journal" class="chip journalchip">📖 Jurnal</button>
+    <button id="btn-map" class="chip mapchip">🗺 Peta</button>
     <button id="net-chip" class="chip netchip" style="display:none"></button>
     <div id="joy"><div id="joy-knob"></div></div>
     <div class="vbtns">
@@ -547,6 +553,16 @@ html, body {
         <button id="mp-leave" class="btn btn-small">Keluar Ruangan</button>
         <button class="btn btn-small" data-close>Tutup</button>
       </div>
+    </div>
+  </div>
+
+  <!-- PANEL: PETA -->
+  <div id="panel-map" class="panel">
+    <div class="card mapcard">
+      <h2>Peta</h2>
+      <canvas id="map-cv" width="480" height="480"></canvas>
+      <p class="muted">Panah hijau = kamu. Titik oranye = temanmu. Tanda "?" = hewan yang belum ditemukan; dekati untuk membuka habitatnya.</p>
+      <button class="btn btn-small" data-close>Tutup</button>
     </div>
   </div>
 
@@ -2492,7 +2508,9 @@ class Animal {
   }
 
   update(dt, F) {
-    const sp = this.sp, M = THREE.MathUtils, pos = this.pos, P = F.player;
+    const sp = this.sp, M = THREE.MathUtils, pos = this.pos;
+    let P = F.player;
+    if (F.player2 && F.player2.distanceToSquared(pos) < P.distanceToSquared(pos)) P = F.player2;
     if (this.state === 'jump') return this._jump(dt, F);
     this.goalT -= dt; this.st -= dt;
     const dp = Math.hypot(P.x - pos.x, P.y - pos.y, P.z - pos.z);
@@ -2657,7 +2675,7 @@ class Fauna {
       m.visible = false; m.userData.age = 9;
       scene.add(m); this.splashes.push(m);
     }
-    this.follow = false; this.snap = null; this.snapAt = 0;   // multiplayer: pemain ke-2 mengikuti simulasi pemain ke-1
+    this.follow = false; this.snap = null; this.snapAt = 0; this.player2 = null;   // multiplayer: pemain ke-2 mengikuti simulasi pemain ke-1
     this.species = FS;   // dipakai jurnal penjelajahan di tahap berikutnya
   }
 
@@ -2965,7 +2983,7 @@ class Journal {
   }
 
   _load() {
-    const s = { xp: 0, found: {}, done: {}, maxDepth: 0, surfaced: false, dolphinT: 0, turtle: false, day: this._today(), dist: 0 };
+    const s = { xp: 0, found: {}, done: {}, maxDepth: 0, surfaced: false, dolphinT: 0, turtle: false, day: this._today(), dist: 0, togetherT: 0, surfBoth: false };
     try {
       const raw = localStorage.getItem(JKEY);
       if (raw) Object.assign(s, JSON.parse(raw));
@@ -2995,6 +3013,8 @@ class Journal {
       { id: 'turtle', tipe: 'samping', judul: 'Sahabat Penyu', desk: 'Dekati seekor penyu hingga jarak 6 m.', target: 1, xp: 40, val: (s) => (s.turtle ? 1 : 0) },
       { id: 'dolphin', tipe: 'samping', judul: 'Ikuti Lumba-lumba', desk: 'Tetap dalam jarak 14 m dari lumba-lumba selama 20 detik.', target: 20, unit: 'dtk', xp: 50, val: (s) => s.dolphinT },
       { id: 'whale', tipe: 'samping', judul: 'Mengamati Paus', desk: 'Temukan Paus Bungkuk di laut dalam.', target: 1, xp: 60, val: (s) => (s.found.humpback ? 1 : 0) },
+      { id: 'together', tipe: 'bersama', judul: 'Berenang Berdua', desk: 'Tetap dalam jarak 15 m dari temanmu selama 30 detik.', target: 30, unit: 'dtk', xp: 60, val: (s) => s.togetherT },
+      { id: 'surfBoth', tipe: 'bersama', judul: 'Muncul Bersama', desk: 'Berada di permukaan laut bersamaan dengan temanmu (jarak maksimal 20 m).', target: 1, xp: 50, val: (s) => (s.surfBoth ? 1 : 0) },
       { id: 'daily', tipe: 'harian', judul: 'Jelajah Harian', desk: 'Berenang sejauh 500 m hari ini. Diulang setiap hari.', target: 500, unit: 'm', xp: 40, val: (s) => s.dist },
     ];
   }
@@ -3018,7 +3038,7 @@ class Journal {
 
   resetTrack() { this.last = null; }
 
-  update(dt, P, animals, atSurface) {
+  update(dt, P, animals, atSurface, partner) {
     const s = this.s;
     if (this.last) {
       const d = P.distanceTo(this.last);
@@ -3044,6 +3064,12 @@ class Journal {
       if (sp.id === 'dolphin' && d < 14) nearDolphin = true;
     }
     if (nearDolphin && s.dolphinT < 20) { s.dolphinT = Math.min(20, s.dolphinT + dt); this.dirty = true; }
+
+    if (partner) {
+      const d = partner.distanceTo(P);
+      if (d < 15 && s.togetherT < 30) { s.togetherT = Math.min(30, s.togetherT + dt); this.dirty = true; }
+      if (d < 20 && atSurface && partner.y >= SURFACE_Y - 0.8 && !s.surfBoth) { s.surfBoth = true; this.dirty = true; }
+    }
 
     for (const q of this.quests) {
       if (!s.done[q.id] && q.val(s) >= q.target) {
@@ -3089,7 +3115,7 @@ class Journal {
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
     if (this.tab === 'quest') {
-      const label = { utama: 'UTAMA', samping: 'SAMPINGAN', harian: 'HARIAN' };
+      const label = { utama: 'UTAMA', samping: 'SAMPINGAN', harian: 'HARIAN', bersama: 'BERSAMA' };
       for (const q of this.quests) {
         const done = !!s.done[q.id];
         const v = Math.min(q.target, q.val(s));
@@ -3106,7 +3132,7 @@ class Journal {
         item.appendChild(meta);
         body.appendChild(item);
       }
-      body.appendChild(el('p', 'muted', 'Quest multiplayer akan hadir bersama fitur ruangan dua pemain.'));
+      body.appendChild(el('p', 'muted', 'Quest BERSAMA hanya maju saat kamu dan temanmu berada di satu ruangan dan sama-sama terlihat di dunia.'));
     } else {
       for (const sp of this.species) {
         const ok = !!s.found[sp.id];
@@ -3370,6 +3396,12 @@ class Multiplayer {
 
   showRemotes(v) { this.visible = v; }
 
+  // Teman yang sedang terlihat di dunia (atau null).
+  partner() {
+    for (const rm of this.remotes.values()) if (rm.seen) return rm;
+    return null;
+  }
+
   // Data dunia dari host: posisi hewan + waktu hari.
   _world(m) {
     if (!m || typeof m.a !== 'object') return;
@@ -3400,6 +3432,8 @@ class Multiplayer {
     this.isHost = !!(this.room && me && me.slot === 0 && two);
     const follow = !!(this.room && me && me.slot === 1 && two && now - this.snapAt < 3000);
     if (follow !== this.following) this._setFollow(follow);
+    const pr = this.partner();
+    this.g.fauna.player2 = this.isHost && pr ? pr.diver.pos : null;   // hewan juga bereaksi pada pemain ke-2
     if (follow && this.hostTod !== null && this.hostTod !== undefined) {
       const a = this.g.atmo;
       const d = ((this.hostTod - a.tod + 36) % 24) - 12;
@@ -3454,6 +3488,96 @@ class Multiplayer {
     if (this.status === 'reconnecting') { c.dataset.s = 'bad'; c.textContent = 'Menyambung ulang…'; }
     else if (this.status === 'weak') { c.dataset.s = 'bad'; c.textContent = this.code + ' · koneksi lemah'; }
     else { c.dataset.s = this.rtt > 300 ? 'warn' : 'ok'; c.textContent = this.code + ' · ' + n + '/2 · ' + (this.rtt ? this.rtt + ' ms' : '…'); }
+  }
+}
+
+
+// ===== map.js =====
+// map.js — peta: batas dunia, pulau, posisimu (panah), posisi teman, dan habitat spesies (jelas jika sudah ditemukan, tanda "?" jika belum).
+
+class MapView {
+  constructor(game) {
+    this.g = game;
+    this.cv = document.getElementById('map-cv');
+    this.ctx = this.cv.getContext('2d');
+    this.panel = document.getElementById('panel-map');
+    this.t = 0;
+    document.getElementById('btn-map').addEventListener('click', () => {
+      this.g.ui.h.onClickSound();
+      this.g.ui.openPanel('panel-map');
+      this.draw();
+    });
+  }
+
+  update(dt) {
+    if (!this.panel.classList.contains('is-open')) return;
+    this.t += dt;
+    if (this.t < 0.1) return;
+    this.t = 0;
+    this.draw();
+  }
+
+  draw() {
+    const c = this.ctx, S = this.cv.width, R = 190, k = (S / 2 - 16) / R;
+    const X = (x) => S / 2 + x * k, Y = (z) => S / 2 + z * k;
+    const found = this.g.journal ? this.g.journal.s.found : {};
+
+    c.clearRect(0, 0, S, S);
+    const bg = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    bg.addColorStop(0, '#0e5f8c'); bg.addColorStop(1, '#061a33');
+    c.fillStyle = bg; c.fillRect(0, 0, S, S);
+
+    // cincin jarak (50 m) + batas dunia
+    c.lineWidth = 1; c.strokeStyle = 'rgba(160,230,245,0.12)';
+    for (const r of [50, 100, 150]) { c.beginPath(); c.arc(S / 2, S / 2, r * k, 0, 6.2832); c.stroke(); }
+    c.strokeStyle = 'rgba(160,230,245,0.55)'; c.lineWidth = 2;
+    c.beginPath(); c.arc(S / 2, S / 2, R * k, 0, 6.2832); c.stroke();
+
+    // pulau: lereng (R) dan daratan di permukaan (R * 0.34)
+    for (const is of ISLANDS) {
+      c.fillStyle = 'rgba(31,181,198,0.22)';
+      c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * k, 0, 6.2832); c.fill();
+      c.fillStyle = 'rgba(232,210,160,0.9)';
+      c.beginPath(); c.arc(X(is.x), Y(is.z), is.R * 0.34 * k, 0, 6.2832); c.fill();
+    }
+
+    // habitat spesies
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = 'bold ' + Math.round(S * 0.032) + 'px Nunito, sans-serif';
+    for (const sp of FS) {
+      const h = sp.home;
+      if (found[sp.id]) {
+        c.fillStyle = 'rgba(143,227,239,0.12)'; c.strokeStyle = 'rgba(143,227,239,0.5)'; c.lineWidth = 1;
+        c.beginPath(); c.arc(X(h.x), Y(h.z), h.r * k, 0, 6.2832); c.fill(); c.stroke();
+        c.fillStyle = '#f4f8fb'; c.fillText(sp.nama, X(h.x), Y(h.z));
+      } else {
+        c.fillStyle = 'rgba(244,248,251,0.55)'; c.fillText('?', X(h.x), Y(h.z));
+      }
+    }
+
+    // teman
+    const pr = this.g.mp && this.g.mp.partner();
+    if (pr) {
+      const p = pr.diver.pos;
+      c.fillStyle = '#ff9a5c'; c.beginPath(); c.arc(X(p.x), Y(p.z), 6, 0, 6.2832); c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = '#ffd9bf'; c.fillText(pr.name, X(p.x), Y(p.z) - 14);
+    }
+
+    // kamu (panah menghadap arah renang)
+    const d = this.g.diver, px = X(d.pos.x), py = Y(d.pos.z);
+    const dx = -Math.sin(d.heading), dy = -Math.cos(d.heading);
+    c.fillStyle = '#6df0e0'; c.strokeStyle = '#04202e'; c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(px + dx * 11, py + dy * 11);
+    c.lineTo(px - dx * 7 - dy * 7, py - dy * 7 + dx * 7);
+    c.lineTo(px - dx * 7 + dy * 7, py - dy * 7 - dx * 7);
+    c.closePath(); c.fill(); c.stroke();
+
+    // arah utara
+    c.fillStyle = 'rgba(244,248,251,0.8)';
+    c.font = 'bold ' + Math.round(S * 0.04) + 'px Nunito, sans-serif';
+    c.fillText('U', S / 2, 12);
   }
 }
 
@@ -3514,6 +3638,7 @@ class Game {
     this.fauna.build(this.settings.v.quality);
     this.journal = new Journal(this.ui, this.fauna.species);
     this.mp = new Multiplayer(this);
+    this.map = new MapView(this);
     this.timeEl.addEventListener('click', () => { this.audio.click(); if (this.mp.following) { this.ui.toast('Waktu mengikuti pemain 1 selama bermain berdua.'); return; } this.atmo.cycle(); this.timeEl.textContent = this.atmo.label(); });
     this.settings.onChange((k, v) => this._onSetting(k, v));
 
@@ -3595,7 +3720,8 @@ class Game {
     if (this.state === 'preview') {
       this.diver.update(dt, this.input, this.rig.yaw, this.rig.pitch);
       this.fauna.pushPlayer(this.diver.pos);
-      this.journal.update(dt, this.diver.pos, this.fauna.animals, this.diver.atSurface);
+      const pr = this.mp.partner();
+      this.journal.update(dt, this.diver.pos, this.fauna.animals, this.diver.atSurface, pr ? pr.diver.pos : null);
       this._depthT += dt;
       if (this._depthT > 0.25) {
         this._depthT = 0;
@@ -3608,6 +3734,7 @@ class Game {
       }
     }
     this.mp.update(dt);
+    this.map.update(dt);
     this.rig.update(dt);
     this.atmo.update(dt, this.gs.camera.position);
     this.fauna.update(dt, this.state === 'preview' ? this.diver.pos : this.gs.camera.position, this.gs.camera.position);
