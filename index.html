@@ -256,6 +256,24 @@ html, body {
 }
 .panel.is-open { opacity: 1; visibility: visible; }
 #fatal { z-index: 100; background: rgba(3, 14, 30, 0.92); }
+#fatal .card { width: min(560px, 100%); }
+#fatal-detail {
+  display: none;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  max-height: 38vh;
+  overflow: auto;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line);
+  font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace;
+  color: #cfeff5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#fatal-detail.is-on { display: block; }
 
 .card {
   width: min(420px, 100%);
@@ -429,13 +447,85 @@ html, body {
   
   <!-- Penjaga: jika game gagal dimuat, tampilkan pesan yang jelas (bukan layar kosong) -->
   <script>
-    window.dbFatal = function (msg) {
+    // ===== Pencatatan error DEEP BLUE =====
+    // Tujuan: setiap error (saat memulai maupun saat bermain) tercatat lengkap: tahap, nama fungsi, baris:kolom, dan stack trace.
+    window.__dbPhase = 'memuat halaman';
+    window.__dbErrors = [];
+    window.__dbDataWarnings = [];
+    window.dbPhase = function (name) { window.__dbPhase = name; };
+
+    // Urai stack: format Chrome ("at fn (url:L:C)") dan Firefox/Safari ("fn@url:L:C").
+    window.dbParseStack = function (stack) {
+      var frames = [];
+      String(stack || '').split('\n').forEach(function (ln) {
+        var m = /^\s*at\s+(?:(.*?)\s+\()?(.*?):(\d+):(\d+)\)?\s*$/.exec(ln) || /^\s*(.*?)@(.*?):(\d+):(\d+)\s*$/.exec(ln);
+        if (m) frames.push({ fn: m[1] || '(anonim)', url: m[2], line: +m[3], col: +m[4] });
+      });
+      return frames;
+    };
+
+    // Ringkas error: pesan, stack penuh, dan lokasi frame pertama di kode game (frame pustaka Three.js dilewati).
+    window.dbDescribe = function (err) {
+      var message = err && err.message ? err.message : String(err);
+      var stack = err && err.stack ? String(err.stack) : '(stack trace tidak tersedia)';
+      var frames = window.dbParseStack(stack), top = null;
+      for (var i = 0; i < frames.length; i++) { if (!/three(\.module|@|\/build)/i.test(frames[i].url)) { top = frames[i]; break; } }
+      top = top || frames[0] || null;
+      return { message: message, stack: stack, where: top ? top.fn + ' \u2014 baris ' + top.line + ', kolom ' + top.col : '' };
+    };
+
+    // Catat ke console + simpan 30 terakhir di window.__dbErrors. Pengulangan error yang sama (mis. tiap frame) diredam.
+    var dbSeen = {};
+    window.dbLogError = function (label, err) {
+      var d = window.dbDescribe(err);
+      var rec = { label: label, phase: window.__dbPhase, message: d.message, where: d.where, stack: d.stack, time: new Date().toISOString() };
+      var key = label + '|' + d.message + '|' + d.where;
+      var n = (dbSeen[key] = (dbSeen[key] || 0) + 1);
+      if (n <= 3 || (n & (n - 1)) === 0) {
+        window.__dbErrors.push(rec);
+        if (window.__dbErrors.length > 30) window.__dbErrors.shift();
+        try { console.error('[DEEP BLUE] ' + label + ' | tahap: ' + rec.phase + ' | ' + d.message + (d.where ? ' | di ' + d.where : '') + (n > 1 ? ' | (terulang ' + n + 'x)' : '') + '\n' + d.stack); } catch (e) {}
+      }
+      return rec;
+    };
+
+    window.dbFatal = function (msg, err) {
       var f = document.getElementById('fatal');
+      if (!f) return;
       document.getElementById('fatal-msg').textContent = msg;
+      var det = document.getElementById('fatal-detail'), cp = document.getElementById('fatal-copy');
+      if (det) {
+        var lines = ['Tahap: ' + window.__dbPhase];
+        if (err) {
+          var rec = window.dbLogError('FATAL', err);
+          if (rec.where) lines.push('Lokasi: ' + rec.where);
+          lines.push('', rec.stack);
+        }
+        det.textContent = lines.join('\n');
+        det.classList.add('is-on');
+        if (cp) cp.style.display = '';
+      }
       f.classList.add('is-open');
     };
-    window.addEventListener('error', function (e) { if (!window.__dbBooted) window.dbFatal('Error saat memulai: ' + (e && e.message ? e.message : 'tidak diketahui') + (e && e.lineno ? ' (baris ' + e.lineno + ')' : '')); });
-    window.addEventListener('unhandledrejection', function (e) { if (!window.__dbBooted) window.dbFatal('Error saat memulai: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)); });
+
+    window.dbCopyDetail = function () {
+      var det = document.getElementById('fatal-detail');
+      if (!det) return;
+      var text = det.textContent;
+      var fallback = function () { var r = document.createRange(); r.selectNodeContents(det); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); try { document.execCommand('copy'); } catch (e) {} };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(fallback); else fallback();
+    };
+
+    window.addEventListener('error', function (e) {
+      var err = e && e.error ? e.error : new Error(e && e.message ? e.message : 'tidak diketahui');
+      if (!window.__dbBooted) window.dbFatal('Error saat memulai: ' + (e && e.message ? e.message : 'tidak diketahui') + (e && e.lineno ? ' (baris ' + e.lineno + ')' : ''), err);
+      else window.dbLogError('error', err);
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e.reason, err = r instanceof Error ? r : new Error(String(r));
+      if (!window.__dbBooted) window.dbFatal('Error saat memulai: ' + (r && r.message ? r.message : r), err);
+      else window.dbLogError('unhandledrejection', err);
+    });
     setTimeout(function () {
       if (!window.__dbBooted) window.dbFatal('Game belum bisa dimuat. Periksa koneksi internet (Three.js dimuat dari CDN), lalu muat ulang halaman.');
     }, 20000);
@@ -601,7 +691,9 @@ html, body {
     <div class="card">
       <h2>Ups, ada masalah</h2>
       <p id="fatal-msg"></p>
+      <pre id="fatal-detail"></pre>
       <button class="btn btn-small" onclick="location.reload()">Muat ulang</button>
+      <button id="fatal-copy" class="btn btn-small" style="display:none" onclick="window.dbCopyDetail()">Salin detail error</button>
     </div>
   </div>
 
@@ -878,6 +970,7 @@ class Ocean {
     );
     for (let i = 0; i < steps.length; i++) {
       progress(i / steps.length, steps[i][0]);
+      if (window.dbPhase) window.dbPhase('Ocean.build: ' + steps[i][0]);
       await tick();
       steps[i][1]();
     }
@@ -2541,6 +2634,41 @@ const FS = [
     sw: { axis: [0, 1, 0], amp: .04, K: 3.8 }, f0: 1.6, fk: 1.5, cruise: [2.2, 4.2], turn: .8, vy: 1.1, react: 'none',
     breath: { period: [35, 55] }, home: { x: 70, z: -140, r: 50 }, y: ['band', 12, 38] },
 ];
+// Validasi data spesies. Data yang salah bentuk (array kosong/ukuran salah, field hilang) dilaporkan jelas dan spesies itu dilewati,
+// bukan membuat seluruh game gagal dimulai dengan pesan samar "Cannot read properties of undefined".
+function validateSpecies(sp) {
+  const bad = [];
+  const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  const arrN = (a, n) => Array.isArray(a) && a.length >= n && a.slice(0, n).every(num);
+  if (!sp || typeof sp.id !== 'string' || !sp.id) return ['id tidak valid'];
+  if (!num(sp.L) || sp.L <= 0) bad.push('L (panjang) harus angka > 0');
+  if (!Number.isInteger(sp.count) || sp.count < 1) bad.push('count harus bilangan bulat >= 1');
+  if (!arrN(sp.cruise, 2)) bad.push('cruise harus [min, maks]');
+  if (!Array.isArray(sp.y) || (sp.y[0] !== 'band' && sp.y[0] !== 'bed') || !num(sp.y[1]) || !num(sp.y[2])) bad.push("y harus ['band'|'bed', min, maks]");
+  if (!sp.home || !num(sp.home.x) || !num(sp.home.z) || !num(sp.home.r)) bad.push('home harus {x, z, r}');
+  if (!num(sp.f0) || !num(sp.fk)) bad.push('f0 dan fk harus angka');
+  if (sp.rest && (!num(sp.rest.chance) || !arrN(sp.rest.dur, 2))) bad.push('rest harus {chance, dur:[min, maks]}');
+  if (sp.breath && !arrN(sp.breath.period, 2)) bad.push('breath.period harus [min, maks]');
+  if (sp.pleats && !arrN(sp.pleats, 2)) bad.push('pleats harus [awal, akhir]');
+  if (sp.turtle) {
+    for (const k of ['hl', 'colR', 'ry', 'fl', 'ceil']) if (!num(sp[k])) bad.push(k + ' harus angka (dipakai tabrakan/penyu)');
+  } else {
+    if (!Array.isArray(sp.st) || sp.st.length < 2 || !sp.st.every((k) => arrN(k, 3))) bad.push('st harus array >= 2 titik [t, rx, ry]');
+    if (!sp.sw || !arrN(sp.sw.axis, 3) || !num(sp.sw.K)) bad.push('sw harus {axis:[x,y,z], K}');
+    if (!Array.isArray(sp.fins) || !sp.fins.every((f) => f && (f.p === 'yz' || f.p === 'xz') && Array.isArray(f.pts) && f.pts.length >= 3 && f.pts.every((p) => arrN(p, 2)))) bad.push('fins harus array {p:"yz"|"xz", pts:[>= 3 titik [u, v]]}');
+    for (const k of ['back', 'belly', 'fin']) if (!num(sp[k])) bad.push(k + ' (warna) harus angka');
+  }
+  return bad;
+}
+for (let i = FS.length - 1; i >= 0; i--) {
+  const problems = validateSpecies(FS[i]);
+  if (problems.length) {
+    const msg = 'Data spesies "' + (FS[i] && FS[i].id) + '" tidak valid dan dilewati: ' + problems.join('; ');
+    console.error('[DEEP BLUE] ' + msg);
+    if (window.__dbDataWarnings) window.__dbDataWarnings.push(msg);
+    FS.splice(i, 1);
+  }
+}
 for (const sp of FS) {
   if (sp.st) {
     sp.ry = Math.max(...sp.st.map((k) => k[2])) * sp.L;
@@ -2551,7 +2679,17 @@ for (const sp of FS) {
   }
 }
 const FAUNA_SCALE = { low: 0.5, medium: 0.75, high: 1, ultra: 1.4 };
-const POD_SLOTS = [[0, 0], [-3, -3.5], [3, -3.5], [-6, -7], [6, -7]];
+// Formasi "V" di belakang pemimpin: slot 0 = pemimpin; slot ganjil di kiri, genap di kanan; tiap baris 3 m lebih lebar dan 3,5 m lebih ke belakang.
+// Dihitung dari nomor slot (bukan tabel tetap) agar ukuran kelompok berapa pun selalu punya posisi valid. Dulu tabel hanya berisi 5 slot,
+// padahal ukuran kelompok = round(count x FAUNA_SCALE) = 7 pada kualitas Ultra, sehingga POD_SLOTS[5] dan [6] bernilai undefined
+// dan memicu "Cannot read properties of undefined (reading '0')". Hasil untuk slot 0-4 identik dengan tabel lama.
+const POD_MAX = 12; // batas wajar ukuran kelompok (pengaman bila FAUNA_SCALE/count diubah terlalu besar)
+function podSlot(slot) {
+  const k = Math.max(0, Math.floor(slot) || 0);
+  if (k === 0) return [0, 0];
+  const row = Math.ceil(k / 2), side = k % 2 ? -1 : 1;
+  return [side * 3 * row, -3.5 * row];
+}
 
 function swimMaterial(sp) {
   const sw = sp.sw;
@@ -2745,7 +2883,8 @@ class Animal {
     F.group.add(this.g);
     this._pick(F);
     if (leader) {
-      this.pos.copy(leader.pos).add(new THREE.Vector3(POD_SLOTS[slot][0], 0, POD_SLOTS[slot][1]));
+      const ps = podSlot(slot);
+      this.pos.copy(leader.pos).add(new THREE.Vector3(ps[0], 0, ps[1]));
       this.h = leader.h;
     } else { this.pos.copy(this.goal); this._pick(F); }
   }
@@ -2785,7 +2924,7 @@ class Animal {
     let speedT = M.lerp(sp.cruise[0], sp.cruise[1], 0.5 + 0.5 * Math.sin(F.t * 0.23 + this.seed));
 
     if (this.leader) {
-      const L = this.leader, c = Math.cos(L.h), s = Math.sin(L.h), o = POD_SLOTS[this.slot];
+      const L = this.leader, c = Math.cos(L.h), s = Math.sin(L.h), o = podSlot(this.slot);
       this.goal.set(L.pos.x + o[0] * c + o[1] * s, L.pos.y + (this.slot % 2 ? 0.6 : -0.4), L.pos.z - o[0] * s + o[1] * c);
       const d = Math.hypot(this.goal.x - pos.x, this.goal.z - pos.z);
       speedT = L.speed + M.clamp((d - 1.2) * 0.7, -L.speed * 0.6, 5);
@@ -2952,9 +3091,11 @@ class Fauna {
     this.clear();
     const f = FAUNA_SCALE[qualityName] || 0.75;
     for (const sp of FS) {
+      if (window.dbPhase) window.dbPhase('Fauna.build: ' + sp.id + ' (kualitas ' + qualityName + ')');
       const geo = sp.turtle ? null : buildFaunaGeometry(sp);
       if (geo) this.geos.push(geo);
-      const n = sp.pod ? Math.max(3, Math.round(sp.count * f)) : Math.max(1, Math.round(sp.count * f));
+      let n = sp.pod ? Math.max(3, Math.round(sp.count * f)) : Math.max(1, Math.round(sp.count * f));
+      if (sp.pod) n = Math.min(n, POD_MAX);
       let leader = null;
       for (let i = 0; i < n; i++) {
         const a = new Animal(sp, geo, this, sp.pod && i > 0 ? leader : null, i);
@@ -4025,8 +4166,13 @@ class Game {
   }
 
   async start() {
+    const ph = (name) => { if (window.dbPhase) window.dbPhase('Game.start: ' + name); };
     const canvas = document.getElementById('scene');
 
+    ph('validasi konfigurasi');
+    this._validateConfig();
+
+    ph('audio dan UI');
     this.audio = new AudioManager(this.settings);
     this.ui = new UI(this.settings, {
       onPlay: () => this.enterPreview(),
@@ -4035,7 +4181,9 @@ class Game {
       onMultiplayer: () => this.mp.open(),
     });
     this.ui.setLoading(0, 'Menyiapkan renderer…');
+    if (window.__dbDataWarnings && window.__dbDataWarnings.length) this.ui.toast('Sebagian data hewan tidak valid dan dilewati (detail di console).');
 
+    ph('renderer, kamera, penyelam');
     this.gs = new GameScene(canvas, this.settings.v.quality);
     this.ocean = new Ocean(this.gs.scene);
     this.rig = new CameraRig(this.gs.camera, canvas);
@@ -4048,8 +4196,10 @@ class Game {
     this._depthT = 0;
     this._toldSurface = false;
 
+    ph('membangun lautan');
     await this.ocean.build(QUALITY[this.settings.v.quality], (p, label) => this.ui.setLoading(p, label));
 
+    ph('pemasangan audio');
     // Audio hanya bisa mulai setelah interaksi pertama (aturan browser)
     // Di Chrome Android, sentuhan baru dihitung sebagai "interaksi" saat pointerup/click (bukan pointerdown).
     const events = ['pointerup', 'click', 'keydown'];
@@ -4062,9 +4212,12 @@ class Game {
     };
     events.forEach((ev) => window.addEventListener(ev, unlock));
 
+    ph('atmosfer');
     this.atmo = new Atmosphere(this.gs, this.ocean);
+    ph('hewan');
     this.fauna = new Fauna(this.gs.scene);
     this.fauna.build(this.settings.v.quality);
+    ph('jurnal, multiplayer, peta');
     this.journal = new Journal(this.ui, this.fauna.species);
     this.mp = new Multiplayer(this);
     this.map = new MapView(this);
@@ -4076,9 +4229,11 @@ class Game {
     document.addEventListener('touchmove', (e) => { if (e.target === canvas) e.preventDefault(); }, { passive: false });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
+    ph('menu utama');
     this.state = 'menu';
     this.ui.showScreen('menu');
     this.ui.hideLoading();
+    ph('loop utama');
 
     this.last = performance.now();
     const loop = (now) => {
@@ -4086,6 +4241,19 @@ class Game {
       this._frame(now);
     };
     requestAnimationFrame(loop);
+  }
+
+  // Pastikan tabel konfigurasi per-kualitas konsisten. Kunci yang hilang dulu baru ketahuan jauh di dalam (pesan error samar).
+  _validateConfig() {
+    const miss = [];
+    for (const q of QUALITIES) {
+      if (!QUALITY[q]) miss.push('QUALITY.' + q);
+      if (typeof FAUNA_SCALE[q] !== 'number') miss.push('FAUNA_SCALE.' + q);
+    }
+    if (!miss.length) return;
+    if (!QUALITY.medium) throw new Error('Konfigurasi grafis rusak: QUALITY.medium tidak ada (hilang: ' + miss.join(', ') + ')');
+    console.error('[DEEP BLUE] Konfigurasi kualitas tidak lengkap: ' + miss.join(', ') + '. Memakai preset "medium".');
+    if (!QUALITY[this.settings.v.quality] || typeof FAUNA_SCALE[this.settings.v.quality] !== 'number') this.settings.v.quality = 'medium';
   }
 
   // Masuk layar penuh + kunci landscape (hanya bisa dipanggil dari ketukan pengguna; gagal dengan tenang jika tak didukung).
@@ -4129,17 +4297,19 @@ class Game {
     if (this.rebuilding) return;
     this.rebuilding = true;
     this.ui.closePanels();
+    if (window.dbPhase) window.dbPhase('Game._applyQuality(' + name + ')');
     this.ui.showLoading('Menerapkan kualitas ' + name.toUpperCase() + '…');
     this.gs.setQuality(name);
     try {
       await this.ocean.build(QUALITY[name], (p, label) => this.ui.setLoading(p, label));
       this.fauna.build(name);
     } catch (e) {
-      console.error(e);
+      if (window.dbLogError) window.dbLogError('_applyQuality(' + name + ')', e); else console.error(e);
       this.ui.toast('Gagal menerapkan kualitas. Coba preset lain.');
     }
     this.ui.hideLoading();
     this.rebuilding = false;
+    if (window.dbPhase) window.dbPhase('berjalan');
   }
 
   // Grafis otomatis: jika rata-rata FPS rendah dua jendela 5 detik berturut-turut, turunkan satu tingkat preset.
@@ -4211,17 +4381,25 @@ class Game {
 // ===== main.js =====
 // main.js — titik masuk. Menandai bahwa modul berhasil dimuat, lalu menjalankan game.
 
-window.__dbBooted = true;
+window.__dbBooted = true;   // modul termuat (mencegah pesan timeout 20 detik)
 
-const game = new Game();
-game.start().catch((err) => {
-  console.error(err);
-  if (err && err.message === 'WEBGL_UNAVAILABLE') {
-    window.dbFatal('Browser/HP ini tidak mendukung WebGL. Coba Chrome terbaru dan aktifkan hardware acceleration.');
-  } else {
-    window.dbFatal('Terjadi kesalahan saat memulai game: ' + (err && err.message ? err.message : err));
-  }
-});
+// Konstruktor Game juga dilindungi: dulu error di sini tidak menampilkan pesan apa pun (layar loading menggantung).
+let game = null;
+try {
+  window.dbPhase('new Game()');
+  game = new Game();
+} catch (err) {
+  window.dbFatal('Terjadi kesalahan saat menyiapkan game: ' + (err && err.message ? err.message : err), err);
+}
+if (game) {
+  game.start().then(() => window.dbPhase('berjalan')).catch((err) => {
+    if (err && err.message === 'WEBGL_UNAVAILABLE') {
+      window.dbFatal('Browser/HP ini tidak mendukung WebGL. Coba Chrome terbaru dan aktifkan hardware acceleration.', err);
+    } else {
+      window.dbFatal('Terjadi kesalahan saat memulai game: ' + (err && err.message ? err.message : err), err);
+    }
+  });
+}
 
 // Untuk debugging di console Chrome (chrome://inspect): window.deepBlue
 window.deepBlue = game;
