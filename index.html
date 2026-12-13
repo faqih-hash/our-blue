@@ -978,18 +978,22 @@ function terrainHeight(x, z) {
     Math.cos(z * 0.05) * 1.8 +
     Math.sin((x + z) * 0.11) * 0.8 +
     Math.sin(x * 0.013 + z * 0.017) * 5.5;
-  const wall = THREE.MathUtils.smoothstep(d, WORLD_RADIUS - 20, WORLD_RADIUS + 60) * 70;
-  // Geografi wilayah: dataran terumbu, lembah, pegunungan & jurang, teras kota kuno, palung dalam.
+  // Tidak ada dinding/ridge di tepi dunia. Dasar laut bertransisi perlahan
+  // menjadi dataran abyssal yang luas agar cakrawala terasa seperti laut lepas.
+  // Geografi wilayah tetap ada di area eksplorasi, tetapi reliefnya memudar jauh
+  // sebelum batas dunia sehingga tidak membentuk bukit melingkar di kejauhan.
   const G = (x0, z0, r) => Math.exp(-(((x - x0) * (x - x0) + (z - z0) * (z - z0)) / (r * r)));
-  let rel = 14 * G(120, -40, 48)                                        // Coral Kingdom: dataran terumbu dangkal
-    - 18 * G(-20, -150, 60)                                             // Whale Valley: lembah luas
-    + 24 * G(-130, -60, 26) + 15 * G(-170, -100, 20) - 14 * G(-95, -40, 14) // Crystal Abyss: gunung & jurang
-    - 4 * G(60, 130, 40)                                                // Silent Forest: cekungan lembut
-    - 45 * G(170, 150, 42);                                             // Eternal Deep: palung
-  const tw = G(-110, 110, 42) * 4, ti = Math.floor(tw);                 // Lost Atlantis: dataran bertingkat (teras)
+  let rel = 14 * G(120, -40, 48)
+    - 18 * G(-20, -150, 60)
+    + 24 * G(-130, -60, 26) + 15 * G(-170, -100, 20) - 14 * G(-95, -40, 14)
+    - 4 * G(60, 130, 40)
+    - 45 * G(170, 150, 42);
+  const tw = G(-110, 110, 42) * 4, ti = Math.floor(tw);
   rel += 9 * ((ti + THREE.MathUtils.smoothstep(tw - ti, 0.7, 1)) / 4);
-  const cw = 1 - THREE.MathUtils.smoothstep(Math.hypot(x + 175, z + 55), 18, 34); // dasar rata di depan Gua Kristal
-  return THREE.MathUtils.lerp(h * flat + wall + rel, 6, cw);
+  const outerFade = THREE.MathUtils.smoothstep(d, 145, 255);
+  const seabed = THREE.MathUtils.lerp(h * flat + rel, -24, outerFade);
+  const cw = 1 - THREE.MathUtils.smoothstep(Math.hypot(x + 175, z + 55), 18, 34);
+  return THREE.MathUtils.lerp(seabed, 6, cw);
 }
 
 // Titik acak di cincin [minR, maxR] dengan sebaran merata.
@@ -1244,12 +1248,33 @@ class Ocean {
           uw += uSunCol * pow(sd, 6.0) * 0.25;
           // di atas air: gradasi langit, kabut cakrawala, matahari, bulan, bintang, awan
           vec3 sky = mix(uHor, uZen, pow(smoothstep(0.0, 0.75, d.y), 0.7));
-          sky += uSunCol * (pow(sd, 8.0) * 0.35 + pow(sd, 64.0) * 0.5);
-          sky += uSunCol * smoothstep(0.9993, 0.9997, sd) * 3.0;
+          // Piringan matahari dibuat jelas, bukan sekadar pantulan jingga.
+          float sunHalo = smoothstep(0.985, 0.998, sd);
+          float sunDisc = smoothstep(0.9965, 0.9992, sd);
+          float sunCore = smoothstep(0.99935, 0.99982, sd);
+          sky += uSunCol * (pow(sd, 8.0) * 0.25 + pow(sd, 64.0) * 0.35);
+          sky += mix(vec3(1.0, 0.58, 0.28), uSunCol, smoothstep(0.0, 0.35, uDay)) * sunHalo * 0.28;
+          sky += mix(vec3(1.0, 0.72, 0.43), vec3(1.0, 0.97, 0.86), smoothstep(0.0, 0.45, uDay)) * sunDisc * 1.65;
+          sky += vec3(1.0, 0.98, 0.9) * sunCore * 2.2;
+
+          // Bulan sabit/bulat lembut muncul di sisi berlawanan dari matahari.
           float md = max(dot(d, -uSun), 0.0);
-          sky += vec3(0.85,0.9,1.0) * smoothstep(0.9993, 0.9996, md) * uNight * 1.2;
-          float st = step(0.9965, h21(floor(d.xy * 160.0) + floor(d.z * 160.0) * 17.3)) * smoothstep(0.0, 0.2, d.y);
-          sky += vec3(1.0) * st * uNight * 0.9;
+          float moonHalo = smoothstep(0.985, 0.998, md);
+          float moonDisc = smoothstep(0.9962, 0.99915, md);
+          float moonCore = smoothstep(0.9993, 0.9998, md);
+          sky += vec3(0.62,0.73,1.0) * moonHalo * uNight * 0.18;
+          sky += vec3(0.78,0.86,1.0) * moonDisc * uNight * 1.25;
+          sky += vec3(1.0,0.98,0.9) * moonCore * uNight * 0.8;
+
+          // Bintang tersebar di seluruh kubah langit, sampai dekat garis cakrawala.
+          // Kepadatan ditambah agar langit malam tidak hanya berbintang di bagian atas.
+          vec3 starCell = floor(d * 260.0);
+          float starSeed = h21(starCell.xy + starCell.z * 37.17);
+          float skyHemisphere = smoothstep(-0.045, 0.035, d.y);
+          float st = step(0.9918, starSeed) * skyHemisphere;
+          float twinkle = 0.48 + 0.52 * sin(uTime * (1.4 + starSeed * 2.8) + starSeed * 90.0);
+          float starBright = 0.65 + 0.75 * fract(starSeed * 91.7);
+          sky += vec3(0.78,0.88,1.0) * st * twinkle * starBright * uNight * 1.35;
           vec2 cuv = d.xz / (d.y + 0.25) * 1.6 + vec2(uTime * 0.004, 0.0);
           float c = smoothstep(0.52, 0.78, fbm(cuv)) * smoothstep(0.0, 0.2, d.y);
           vec3 cloudCol = mix(uHor, vec3(1.0), 0.5 * uDay + 0.1) * (1.0 - 0.7 * uNight) + uSunCol * pow(sd, 4.0) * 0.4;
@@ -2453,7 +2478,7 @@ class UI {
 
 
 // ===== atmosphere.js =====
-// atmosphere.js — siklus waktu, langit, matahari terbenam, permukaan air (ombak), pulau, dan kabut.
+// atmosphere.js — siklus waktu, langit, matahari/bulan, permukaan air, lautan lepas, dan kabut.
 
 const DAY_SEC = 900;           // satu hari penuh = 15 menit
 let WATER_T = 0;               // jam air (dipakai shader & pelampung penyelam)
@@ -2463,11 +2488,7 @@ function waveH(x, z) {
 }
 
 // Pulau: bentuk lathe yang sama dipakai untuk tampilan dan collision.
-const ISLANDS = [
-  { x: 95, z: 95, R: 60, ph: 0.4 },
-  { x: -160, z: 40, R: 44, ph: 1.7 },
-  { x: 150, z: -105, R: 80, ph: 2.9 },
-];
+const ISLANDS = []; // DEEP BLUE v8: lautan lepas, tanpa pulau/pegunungan di cakrawala.
 const ISLAND_PROFILE = [[-14, 1.0], [20, 0.62], [SURFACE_Y - 6, 0.42], [SURFACE_Y, 0.34], [SURFACE_Y + 3, 0.28], [SURFACE_Y + 7, 0.14], [SURFACE_Y + 10.5, 0]];
 const islandMult = (isl, th) => 1 + 0.1 * Math.sin(3 * th + isl.ph) + 0.06 * Math.sin(5 * th + 2 * isl.ph);
 function islandRadius(isl, y, th) {
@@ -2585,7 +2606,7 @@ function sampleSky(e, out) {
   for (const n of SKY_NAMES) out[n].copy(a[n]).lerp(b[n], k);
 }
 
-const TIME_PRESETS = [null, 6.5, 12.5, 16.2, 17.9, 23];   // otomatis, pagi, siang, sore, senja, malam
+const TIME_PRESETS = [null, 6.15, 12.5, 16.2, 18.0, 23.2];   // otomatis, matahari terbit, siang, sore, senja, malam
 
 class Atmosphere {
   constructor(gs, ocean) {
@@ -2673,7 +2694,7 @@ class Atmosphere {
   }
 
   choosePreset(key) {
-    const presets={auto:null,morning:6.5,noon:12.5,afternoon:16.2,dusk:17.9,night:23};
+    const presets={auto:null,morning:6.15,noon:12.5,afternoon:16.2,dusk:18.0,night:23.2};
     if(!(key in presets)) return;
     this.pi=Object.keys(presets).indexOf(key);
     if(key==='auto'){this.auto=true;this.target=null;}
@@ -2709,7 +2730,10 @@ class Atmosphere {
       else this.tod = (this.tod + Math.min(diff, 3.5 * dt)) % 24;
     }
     const a = ((this.tod - 6) / 12) * Math.PI;
-    this.sunDir.set(Math.cos(a), Math.sin(a), -0.4).normalize();
+    // Sunrise memakai sisi horizontal yang sama dengan sunset agar posisi matahari
+    // di cakrawala terlihat konsisten; elevasi dan perubahan warna tetap mengikuti waktu.
+    const sunX = this.tod < 12 ? -Math.abs(Math.cos(a)) : Math.cos(a);
+    this.sunDir.set(sunX, Math.sin(a), -0.4).normalize();
     const e = this.sunDir.y;
     const c = this.c;
     sampleSky(e, c);
